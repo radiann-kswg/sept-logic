@@ -1,0 +1,24 @@
+{
+  "name": "sept-logic",
+  "displayName": "Sept Logic",
+  "version": "0.1.0",
+  "description": "Seven-valued logic on the values 0..6: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms) and arithmetic mod 7, with the seven virtues and a Paley tournament as one reading of the values: operation tables, an expression evaluator, and usage of the JavaScript, Unity C# and .NET C# packages.",
+  "author": {
+    "name": "radiann-kswg",
+    "url": "https://github.com/radiann-kswg"
+  },
+  "homepage": "https://github.com/radiann-kswg/sept-logic",
+  "repository": "https://github.com/radiann-kswg/sept-logic",
+  "license": "MIT",
+  "keywords": [
+    "seven-valued-logic",
+    "septenary",
+    "sept",
+    "many-valued-logic",
+    "finite-field",
+    "paley-tournament",
+    "javascript",
+    "csharp",
+    "unity"
+  ]
+}

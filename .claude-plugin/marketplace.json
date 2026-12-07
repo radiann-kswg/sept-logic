@@ -1,0 +1,15 @@
+{
+  "name": "sept-logic",
+  "description": "Seven-valued logic plugin by radiann-kswg",
+  "owner": {
+    "name": "radiann-kswg",
+    "url": "https://github.com/radiann-kswg"
+  },
+  "plugins": [
+    {
+      "name": "sept-logic",
+      "source": "./",
+      "description": "Seven-valued logic on the values 0..6: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms) and arithmetic mod 7, with the seven virtues and a Paley tournament as one reading of the values, for JavaScript, Unity C# and .NET C#."
+    }
+  ]
+}
