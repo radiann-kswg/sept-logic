@@ -1,0 +1,18 @@
+{
+  "name": "@radiann-kswg/sept-logic",
+  "version": "0.1.0",
+  "description": "Seven-valued logic on the values 0..6: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms) and the arithmetic of the field GF(7), with conversion to the digits of balanced septenary.",
+  "type": "module",
+  "exports": "./js/sept.js",
+  "files": [
+    "js/sept.js"
+  ],
+  "scripts": {
+    "test": "node --test tests/sept.test.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/radiann-kswg/sept-logic.git"
+  }
+}
