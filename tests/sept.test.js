@@ -158,6 +158,11 @@ test('field GF(7) (7 + 6 + 189 cases)', () => {
 
 // docs/OPERATIONS.md「7 つの値だからこそ」の記述
 test('facts that need seven values', () => {
+  const orbit = step => { const seen = []; for (let x = 0; !seen.includes(x); x = add(x, step)) seen.push(x); return seen.length; };
+  deepEqual([1, 2, 3].map(orbit), [7, 7, 7]);                              // 何歩ずつ巡っても一巡する
+  for (const a of [0, 2, 4, 6]) {                                          // 0・2・4・6 は四値の Łukasiewicz 鎖
+    for (const b of [0, 2, 4, 6]) equal(impliesLukasiewicz(a, b), 2 * Math.min(3, 3 - a / 2 + b / 2));
+  }
   const power = (x, n) => Array.from({ length: n }).reduce(p => multiply(p, x), 1);
   deepEqual([1, 2, 3, 4, 5, 6].map(n => power(3, n)), [3, 2, 6, 4, 5, 1]); // 3 の累乗は 0 以外をすべて巡る
   deepEqual([...new Set([1, 2, 3, 4, 5, 6].map(x => multiply(x, x)))].sort(), [1, 2, 4]); // 平方になる値
@@ -221,6 +226,16 @@ test('ring operations: steps and the Paley tournament of the seven virtues', () 
     }
   }
   equal(states.some(a => states.some(b => states.some(c => prevail(prevail(a, b), c) !== prevail(a, prevail(b, c))))), true); // 結合律は成り立たない
+  for (const a of states) {                                                // 勝つ 3 つも負ける 3 つも三すくみ（1＋3＋3 の見方）
+    for (const group of [states.filter(b => beats(a, b)), states.filter(b => beats(b, a))]) {
+      for (const b of group) equal(group.filter(c => beats(b, c)).length, 1);
+    }
+  }
+  deepEqual([1, 2, 4].map(d => relation(0, multiply(2, d))), [2, 4, 1]);   // 2 倍で勝ち方が入れ替わる
+  // 別の案「1〜3 歩先に勝つ」では、共通して勝つ相手の数が組によってばらつく
+  const near = (a, b) => [1, 2, 3].includes(relation(a, b));
+  const common = new Set(states.flatMap(a => states.filter(b => b !== a).map(b => states.filter(c => near(a, c) && near(b, c)).length)));
+  deepEqual([...common].sort(), [0, 1, 2]);
 });
 
 test('rejects anything other than the integers 0 to 6', () => {
