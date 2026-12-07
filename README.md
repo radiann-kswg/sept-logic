@@ -2,7 +2,7 @@
 
 **0〜6 の 7 つの値で、論理演算（否定・連言・選言・含意など）と、7 で割った余りの四則を計算する、依存ライブラリなしの七値論理です。**
 
-JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic) の兄弟パッケージです。
+JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
 
 ## 7 つの値
 
@@ -299,6 +299,35 @@ add(1, 100 % 7);  // 3: 月曜の 100 日後は水曜
 - 名前の候補: 四枢要徳と三対神徳、七要素、スペクトルの七色、七金属、七宝、七音、六方＋中。
 
 どれも関数にはしていません。表と由来は [docs/OPERATIONS.md](docs/OPERATIONS.md#値の読み方解釈の一例) にあります。
+
+</details>
+
+<details>
+<summary><b>演算の一覧</b>　すべての演算の式と内容</summary>
+
+| 関数 | 式 | 内容 |
+| --- | --- | --- |
+| `not`（`mirror`） | `6 − x` | 否定。0↔6、1↔5、2↔4。3 は動かない |
+| `and`（`min`）／`or`（`max`） | 小さい方／大きい方 | 連言・選言 |
+| `nand`／`nor`／`xnor` | `not(and)`／`not(or)`／`not(xor)` | |
+| `xor` | `and(or(a, b), nand(a, b))` | 排他的論理和 |
+| `implies` | `or(not(a), b)` | 含意（Kleene の形） |
+| `impliesLukasiewicz` | `min(6, 6 − a + b)` | Łukasiewicz（Ł₇）の含意 |
+| `andLukasiewicz`／`orLukasiewicz` | `max(0, a + b − 6)`／`min(6, a + b)` | Ł₇ の強い連言・強い選言 |
+| `impliesGodel` | `a ≤ b` なら 6、そうでなければ `b` | Gödel（G₇）の含意 |
+| `impliesSugihara` | `a ≤ b` なら `or(not(a), b)`、そうでなければ `and(not(a), b)` | 7 要素の Sugihara 鎖（RM₇）の含意 |
+| `median` | 3 つの値の真ん中 | |
+| `add`／`subtract`／`negate` | `a + b`／`a − b`／`−x` | 7 で割った余りの和・差・反数 |
+| `multiply` | `a·b` | 7 で割った余りの積 |
+| `inverse`／`divide` | `x⁻¹`／`a·b⁻¹` | 逆数と商。0 の逆数と 0 での割り算は無い |
+| `fromBalanced`／`toBalanced` | `d + 3`／`x − 3` | 平衡 7 進の桁（−3〜3）との変換 |
+| `relation(a, b)` | `b − a` | a から b へ進む歩数 |
+| `prevail(a, b)` | | 勝。b が 1・2・4 歩先なら a、3・5・6 歩先なら b |
+| `succumb(a, b)` | | 負。勝で選ばれなかった方 |
+
+範囲の外の値や整数でない値を渡すと、JavaScript は `RangeError`、C# は `ArgumentOutOfRangeException` です。0 の逆数と 0 での割り算は、JavaScript は `RangeError`、C# は `DivideByZeroException` です。
+
+表と出典の正本は [docs/OPERATIONS.md](docs/OPERATIONS.md) です。
 
 </details>
 
