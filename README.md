@@ -112,6 +112,8 @@ JavaScript は文字列や真偽値を数に変換しません。`-0` は `0` �
 <details>
 <summary><b>一列の論理</b>　<code>not</code>・<code>and</code>・<code>or</code>・<code>nand</code>・<code>nor</code>・<code>xor</code> の表と例</summary>
 
+![一列の論理。not の表と、and・or・nand・nor・xor の 7×7 の表](docs/design/images/chain_logic.png)
+
 0 < 1 < 2 < 3 < 4 < 5 < 6 の並びの上の論理です。読み方の一例として、0 が偽、6 が真、3 が真ん中です。
 
 | x | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -136,6 +138,8 @@ median(0, 6, 4); // 4: 3 つの値の真ん中
 
 <details>
 <summary><b>含意と、ほかの体系の演算</b>　Kleene・Łukasiewicz・Gödel・Sugihara の七値版</summary>
+
+![含意の 4 通り（implies・impliesLukasiewicz・impliesGodel・impliesSugihara）と、andLukasiewicz・orLukasiewicz の表。a = 3、b = 2 のマスに枠がある](docs/design/images/chain_systems.png)
 
 含意は 4 種類あり、関数の名前で選びます。
 
@@ -163,6 +167,8 @@ orLukasiewicz(5, 3);      // 6: 6 で止まる足し算
 <details>
 <summary><b>先行する論理との対応</b>　三値論理（0・3・6）、採用していない七値論理</summary>
 
+![先行する論理との対応。0・3・6 だけを使うと三値論理（K₃・Ł₃・G₃・RM₃）と同じ表になる。0・2・4・6 は四値の Łukasiewicz 鎖。0 と 6 を含んで閉じている集まりは 4 つ](docs/design/images/prior.png)
+
 0・3・6 だけを使うと、一列の論理のどの演算も trit-logic の `false`・`null`・`true` と同じ表になります。Kleene（K₃）、Łukasiewicz（Ł₃）、Gödel（G₃）、Sugihara（RM₃、trit-logic の `impliesRM3`）のすべてです。
 
 ```js
@@ -180,6 +186,8 @@ Spector（2016）や Greco・Słowiński（2023）の七値論理は、値ごと
 
 <details>
 <summary><b>体の演算</b>　7 で割った余りの四則。割り算ができる</summary>
+
+![体の演算。add・subtract・multiply・divide の表と、negate・inverse・not の表。積が 1 になるマスに枠がある](docs/design/images/field.png)
 
 7 は素数なので、0 でないどの値にも逆数があります。
 
@@ -203,6 +211,8 @@ subtract(1, multiply(subtract(4, 4), subtract(4, 4))); // 1
 <details>
 <summary><b>平衡 7 進の桁との対応</b>　balanced-radix の桁 −3〜3</summary>
 
+![平衡 7 進の桁との対応。桁 −3〜3 と値 0〜6、符号の反転が not になる表、桁どうしの和の下の桁の表](docs/design/images/balanced.png)
+
 [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の平衡 7 進の桁 −3〜3 を、小さい順に 0〜6 と数えた番号が sept-logic の値です。
 
 ```js
@@ -220,6 +230,8 @@ subtract(add(6, 6), 3); // 2: 桁 3 + 3 の下の桁は −1（番号 2）
 <details>
 <summary><b>7 つの値だからこそ</b>　5 つや 6 つの値には無い形</summary>
 
+![7 つの値だからこそ成り立つこと。割り算ができる、真ん中の値が否定で動かない、何歩ずつ巡っても 7 つすべてを通る、引き分け無しで全員が 3 勝 3 敗になる、等しいかどうかを式で書ける](docs/design/images/only_seven.png)
+
 - **割り算ができる。** 7 が素数だからです。六値では 2・3・4 に逆数がありません。
 - **真ん中の値があり、両端と真ん中だけで三値論理になる。** 0・2・4・6 は四値の Łukasiewicz 鎖にもなります。
 - **何歩ずつ巡っても、7 つすべてを通る。** 六値では 2 歩ずつだと 3 つしか通りません。
@@ -234,6 +246,8 @@ subtract(add(6, 6), 3); // 2: 桁 3 + 3 の下の桁は −1（番号 2）
 <summary><b>輪の演算（七つの美徳の名前による読み方）</b>　歩数・勝・負と、3 つの勝ち方</summary>
 
 値を 1 を足す向きに輪に並べます。名前は、七つの大罪に対置される七つの美徳（謙遜・寛大・兄弟愛・忍耐・貞潔・節食・勤勉）から借りています。美徳は読み方の一例で、どちらが勝つかは設計上の約束（ゲームの相性）です。
+
+![3 つの勝ち方（1 歩先・2 歩先・4 歩先）の矢印と、2 倍で勝ち方が入れ替わること。どの 2 つの値にも、共通して勝つ相手と負ける相手が 1 つずつある表](docs/design/images/paley.png)
 
 ```js
 relation(HUMILITY, CHASTITY);  // 4: 謙遜から貞潔へ 4 歩
@@ -262,6 +276,8 @@ not(prevail(1, 2));            // 5: 否定は勝と負を入れ替える（succ
 <summary><b>値の読み方（解釈の一例）</b>　ほかのすくみの案、七曜、名前の候補</summary>
 
 パッケージが定めているのは、0〜6 の値と演算の結果だけです。次の読み方は、どれも解釈の一例です。
+
+![解釈の一例。七曜の日送りの表、ほかのすくみの案（1〜3 歩先に勝つ・1＋6・1＋3＋3）、名前の候補](docs/design/images/readings.png)
 
 #### 七曜として使う
 

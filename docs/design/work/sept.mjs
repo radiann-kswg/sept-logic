@@ -1,9 +1,9 @@
-// README の図（2 枚）。node build.mjs sept で書き出す。
+// README の図（10 枚）。node build.mjs sept で書き出す。
 // 図に書く値・表・文は、実装（js/sept.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as S from '../../../js/sept.js';
 import { parse, evaluate } from '../../../skills/sept-logic/scripts/sept-eval.mjs';
-import { MONO, INK, SUB, PANEL, serifH, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
+import { MONO, SERIF, INK, SUB, PANEL, RULE, h2, serifH, note, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
 
 const V = [0, 1, 2, 3, 4, 5, 6];
 const 徳 = ['謙遜', '寛大', '兄弟愛', '忍耐', '貞潔', '節食', '勤勉'];
@@ -120,7 +120,373 @@ function ringFig() {
   });
 }
 
+// ---- 表の部品（図 3〜10）----
+const num = n => (n < 0 ? `−${-n}` : `${n}`);
+const MARK = `box-shadow: inset 0 0 0 2px ${INK}`, INSET = `box-shadow: inset 0 0 0 1px ${RULE}`;
+const safe = f => (...a) => { try { return f(...a); } catch { return null; } };
+const cell = (inner, bg, h = 40, extra = '') => box(inner, bg, h, `padding: 0; ${extra}`);
+// 結果の値のマス。値が決まらないときは白地の「—」（3 の灰色と区別する）
+const vcell = (v, h = 40, mark = false) => (v == null ? cell(mono('—', 15, SUB), '#ffffff', h, INSET) : cell(mono(v, 16, C[v].fg, 600), C[v].bg, h, mark ? MARK : ''));
+const plain = (s, h = 40) => cell(mono(s, 16, INK, 600), '#ffffff', h, INSET);
+const hchip = v => `<span style="display: inline-flex; align-items: center; gap: 5px">${dot(v)}${mono(v, 15, INK, 600)}</span>`;
+// 2 入力の表。行が a、列が b。set で一部の値だけの表にできる
+const table2 = (f, { size = 36, mark = () => false, show = vcell, set = V, head = hchip } = {}) => grid(`repeat(${set.length + 1}, ${size}px)`,
+  cell(text('a＼b', 13, SUB), PANEL, size) + set.map(b => cell(head(b), PANEL, size)).join('')
+  + set.map(a => cell(head(a), PANEL, size) + set.map(b => show(safe(f)(a, b), size, mark(a, b))).join('')).join(''), 10);
+// 1 入力の表。rows は [名前, 関数, 結果が 0〜6 の値でないなら true]
+const table1 = (rows, head = 116) => grid(`${head}px repeat(7, 62px)`,
+  cell(mono('x', 14, SUB), PANEL) + V.map(v => cell(chip(v), PANEL)).join('')
+  + rows.map(([name, f, raw]) => cell(mono(name, 13, INK, 600), PANEL) + V.map(x => { const r = safe(f)(x); return raw && r != null ? plain(num(r)) : vcell(r); }).join('')).join(''), 10);
+// 相性の表のマス（1・0・−1）
+const TONE = { 1: { bg: '#e1e9f4', fg: '#1e4f8f' }, 0: { bg: '#e4e7ea', fg: '#555c63' }, [-1]: { bg: '#f8e4e1', fg: '#a52f25' } };
+const tcell = (r, h = 40) => cell(mono(num(r), 16, TONE[r].fg, 600), TONE[r].bg, h);
+const toneKey = (r, s) => `<div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 40px; border-radius: 6px; background: ${TONE[r].bg}; text-align: center; line-height: 26px">${mono(num(r), 15, TONE[r].fg, 600)}</span>${text(s)}</div>`;
+const block = (name, sub, body, strong, more = '') => col(12, h2(name, sub), body, `<div style="font-size: 14px; line-height: 22px"><b>${strong}</b>${more ? `<br>${more}` : ''}</div>`);
+const cols3 = (...xs) => `<div style="display: grid; grid-template-columns: repeat(3, 302px); column-gap: 47px; row-gap: 40px; align-items: start">${xs.join('')}</div>`;
+const stretch = (...xs) => `<div style="display: flex; gap: 40px; align-items: stretch">${xs.join('')}</div>`;
+const mini = (v, [x, y], r = 13) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${C[v].dot}"></circle><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="0.36em" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: 600; fill: #ffffff">${v}</text>`;
+const wins = a => V.filter(b => b !== a && S.prevail(a, b) === a), loses = a => V.filter(b => b !== a && S.prevail(a, b) === b);
+const T3 = [0, 3, 6], T4 = [0, 2, 4, 6];
+
+// ---- 3. 一列の論理 ----
+function chainFig() {
+  assert.deepEqual(V.filter(x => S.not(x) === x), [3]);
+  for (const a of V) {
+    assert.equal(S.nand(0, a), 6);
+    assert.equal(S.nor(6, a), 0);
+    for (const b of V) {
+      assert.equal(S.nand(a, b), S.not(S.and(a, b)));
+      assert.equal(S.nor(a, b), S.not(S.or(a, b)));
+      assert.equal(S.median(a, b, 0), S.and(a, b));
+      assert.equal(S.median(a, b, 6), S.or(a, b));
+      if ([a, b].every(x => x === 0 || x === 6)) assert.equal(S.xor(a, b), a === b ? 0 : 6);
+      if ([a, b].every(x => x > 0 && x < 6)) assert.notEqual(S.xor(a, b), 0);
+      if ([a, b].every(x => T3.includes(x))) for (const f of [S.and, S.or, S.nand, S.nor, S.xor]) assert.ok(T3.includes(f(a, b)));
+    }
+  }
+  assert.equal(S.xor(3, 3), 3);
+  const notT = `<div style="width: 302px">${grid('1fr 1fr', cell(mono('x', 14, SUB), PANEL, 36) + cell(mono('not(x)', 14, SUB), PANEL, 36) + V.map(x => cell(chip(x), PANEL, 36) + vcell(S.not(x), 36, x === 3)).join(''), 10)}</div>`;
+  return page({
+    title: '一列の論理　NOT・AND・OR・NAND・NOR・XOR',
+    sub: '0 < 1 < 2 < 3 < 4 < 5 < 6 と一列に並べた上の論理演算。行が a、列が b。色と数は結果の値',
+    body: cols3(
+      block('not(x)', '否定', notT, `3 を軸に折り返す。${mono('mirror', 14, INK, 600)} の別名。`, '真ん中の 3 だけは動かない（太枠）。'),
+      block('and(a, b)', '論理積', table2(S.and), '小さい方を取る。', `${mono('min', 14)} の別名。`),
+      block('or(a, b)', '論理和', table2(S.or), '大きい方を取る。', `${mono('max', 14)} の別名。`),
+      block('nand(a, b)', '否定論理積', table2(S.nand), 'and の結果を折り返す。', '0 が 1 つでもあれば 6。'),
+      block('nor(a, b)', '否定論理和', table2(S.nor), 'or の結果を折り返す。', '6 が 1 つでもあれば 0。'),
+      block('xor(a, b)', '排他的論理和', table2(S.xor, { mark: (a, b) => a === 3 && b === 3 }), '0 と 6 だけなら、二値の XOR と同じ。', '1〜5 どうしでは 0 にならない（太枠は 3）。')),
+    foot: `両端（0・6）だけを見ると二値論理の表と同じになり、0・3・6 だけを見ると三値論理の表と同じになる。${mono('median(a, b, c)', 14, SUB)} は 3 つの値の真ん中で、${mono('median(a, b, 0)', 14, SUB)} は ${mono('and(a, b)', 14, SUB)}、${mono('median(a, b, 6)', 14, SUB)} は ${mono('or(a, b)', 14, SUB)} と同じ。`,
+  });
+}
+
+// ---- 4. 含意と、ほかの体系の演算 ----
+const IMPLIES = [S.implies, S.impliesLukasiewicz, S.impliesGodel, S.impliesSugihara];
+function systemsFig() {
+  assert.deepEqual(IMPLIES.map(f => f(3, 2)), [3, 5, 2, 2]);
+  assert.equal(S.implies(3, 3), 3);
+  for (const a of V) for (const b of V) {
+    assert.equal(S.impliesLukasiewicz(a, b) === 6, a <= b);
+    assert.equal(S.impliesGodel(a, b) === 6, a <= b);
+    assert.equal(S.impliesSugihara(a, b) >= 3, a <= b);
+  }
+  const at32 = { mark: (a, b) => a === 3 && b === 2 };
+  return page({
+    title: '含意と、ほかの体系の演算',
+    sub: '含意は 4 種類あり、関数の名前で選ぶ。行が a（前件）、列が b（後件）。太枠は a = 3、b = 2 のマス',
+    body: cols3(
+      block('implies(a, b)', 'Kleene の形', table2(S.implies, at32), mono('or(not(a), b)', 14, INK, 600), 'a = b = 3 なら 3 で、6 にならない。'),
+      block('impliesLukasiewicz(a, b)', 'Ł₇', table2(S.impliesLukasiewicz, at32), mono('min(6, 6 − a + b)', 14, INK, 600), 'a ≤ b なら 6。a が b を超えた分だけ下がる。'),
+      block('impliesGodel(a, b)', 'G₇', table2(S.impliesGodel, at32), 'a ≤ b なら 6、そうでなければ b。', '後件の値がそのまま出る。'),
+      block('impliesSugihara(a, b)', 'RM₇', table2(S.impliesSugihara, at32), 'a ≤ b のときだけ 3 以上になる。', `a ≤ b なら ${mono('or(not(a), b)', 14)}、そうでなければ ${mono('and(not(a), b)', 14)}。`),
+      block('andLukasiewicz(a, b)', 'Ł₇', table2(S.andLukasiewicz), mono('max(0, a + b − 6)', 14, INK, 600), '足して 6 を超えた分だけが残る。'),
+      block('orLukasiewicz(a, b)', 'Ł₇', table2(S.orLukasiewicz), mono('min(6, a + b)', 14, INK, 600), '6 で止まる足し算。')),
+    foot: `太枠のマス（a = 3、b = 2）は、${mono('implies', 14, SUB)} が 3、${mono('impliesLukasiewicz', 14, SUB)} が 5、${mono('impliesGodel', 14, SUB)} と ${mono('impliesSugihara', 14, SUB)} が 2。Łukasiewicz の演算は、値を <span style="white-space: nowrap">0・⅙・⅓・½・⅔・⅚・1</span> と読んだときの計算にあたる。`,
+  });
+}
+
+// ---- 5. 先行する論理との対応 ----
+function priorFig() {
+  // 三値論理の表（行が前件 false・null・true、列が後件）。0・3・6 で書いたもの
+  const K3 = { and: [[0, 0, 0], [0, 3, 3], [0, 3, 6]], or: [[0, 3, 6], [3, 3, 6], [6, 6, 6]], implies: [[6, 6, 6], [3, 3, 6], [0, 3, 6]] };
+  const L3 = [[6, 6, 6], [3, 6, 6], [0, 3, 6]], G3 = [[6, 6, 6], [0, 6, 6], [0, 3, 6]], RM3 = [[6, 6, 6], [0, 3, 6], [0, 0, 6]];
+  const sub3 = f => T3.map(a => T3.map(b => f(a, b)));
+  assert.deepEqual(sub3(S.and), K3.and); assert.deepEqual(sub3(S.or), K3.or); assert.deepEqual(sub3(S.implies), K3.implies);
+  assert.deepEqual(sub3(S.impliesLukasiewicz), L3); assert.deepEqual(sub3(S.impliesGodel), G3); assert.deepEqual(sub3(S.impliesSugihara), RM3);
+  // 4 つの含意で値が分かれるマス
+  const split = (a, b) => new Set(IMPLIES.map(f => f(a, b))).size > 1;
+  assert.deepEqual(T3.flatMap(a => T3.filter(b => split(a, b)).map(b => [a, b])), [[3, 0], [3, 3], [6, 3]]);
+  // 0・2・4・6 は四値の Łukasiewicz 鎖（値を半分にして 0〜3 と読む）
+  for (const a of T4) for (const b of T4) {
+    assert.equal(S.impliesLukasiewicz(a, b) / 2, Math.min(3, 3 - a / 2 + b / 2));
+    for (const f of [S.and, S.or, S.andLukasiewicz, S.orLukasiewicz]) assert.ok(T4.includes(f(a, b)));
+  }
+  // 0 と 6 を含み、not と impliesLukasiewicz で閉じる集まり
+  const closed = Array.from({ length: 32 }, (_, m) => [0, ...[1, 2, 3, 4, 5].filter(i => m >> (i - 1) & 1), 6])
+    .filter(T => T.every(a => T.includes(S.not(a)) && T.every(b => T.includes(S.impliesLukasiewicz(a, b))))).sort((p, q) => p.length - q.length);
+  assert.deepEqual(closed, [[0, 6], T3, T4, V]);
+
+  const in3 = { mark: (a, b) => T3.includes(a) && T3.includes(b) }, in4 = { mark: (a, b) => T4.includes(a) && T4.includes(b) };
+  const small = (name, sys, f, set, mark) => col(8, `<div style="line-height: 19px; white-space: nowrap">${mono(name, 13, INK, 600)}<br>${text(sys, 13, SUB)}</div>`, table2(f, { set, mark }));
+  const extracts = `<div style="display: flex; justify-content: space-between">${[
+    small('and', 'K₃', S.and, T3), small('or', 'K₃', S.or, T3), small('implies', 'K₃', S.implies, T3, split),
+    small('impliesLukasiewicz', 'Ł₃', S.impliesLukasiewicz, T3, split), small('impliesGodel', 'G₃', S.impliesGodel, T3, split), small('impliesSugihara', 'RM₃', S.impliesSugihara, T3, split)].join('')}</div>`;
+  const LABEL = [['二値論理', '0 と 6'], ['三値論理', 'trit-logic と同じ表'], ['四値の Łukasiewicz 鎖', '値を 0・⅓・⅔・1 と読む'], ['七値', '全体']];
+  const sets = grid('repeat(7, 44px) 1fr', closed.map((T, i) => V.map(v => (T.includes(v) ? cell(hchip(v), C[v].bg, 44) : cell('', '#ffffff', 44, INSET))).join('')
+    + cell(`<div style="display: flex; align-items: baseline; gap: 12px"><b style="font-size: 14px; white-space: nowrap">${LABEL[i][0]}</b>${text(LABEL[i][1], 13, SUB)}</div>`, PANEL, 44, 'align-items: flex-start; padding-left: 16px')).join(''), 10);
+  return page({
+    title: '先行する論理との対応　三値論理が中に入っている',
+    sub: '0・3・6 だけを使うと、trit-logic の false・null・true と同じ表になる。0・2・4・6 だけでも閉じている',
+    body: col(12, h2('0・3・6 だけを使う', '太枠は、a も b も 0・3・6 のマス。結果も 0・3・6 になる'),
+        cols3(
+          block('and(a, b)', 'K₃', table2(S.and, in3), 'Kleene の三値論理の and と同じ。', '3（null）と 6（true）の and は 3。'),
+          block('impliesLukasiewicz(a, b)', 'Ł₃', table2(S.impliesLukasiewicz, in3), 'Łukasiewicz の三値論理の含意と同じ。', '3 → 3 は 6（true）。'),
+          block('impliesSugihara(a, b)', 'RM₃', table2(S.impliesSugihara, in3), `trit-logic の ${mono('impliesRM3', 14)} と同じ。`, '6 → 3 は 0（false）。')))
+      + col(12, h2('取り出した三値の表', '0 は false、3 は null、6 は true。太枠は、4 つの含意で値が分かれるマス'), extracts,
+        note(`含意の 4 つは、3 → 0、3 → 3、6 → 3 の 3 マスだけが違う。${mono('not', 14)}・${mono('nand', 14)}・${mono('nor', 14)}・${mono('xor', 14)}・${mono('xnor', 14)}・${mono('median', 14)} と Łukasiewicz の ${mono('and', 14)}・${mono('or', 14)} も、0・3・6 の中で閉じている。`))
+      + row(47,
+        block('impliesLukasiewicz(a, b)', 'Ł₄', table2(S.impliesLukasiewicz, in4), '太枠の 16 マスは 0・2・4・6 だけ。', '値を半分にすると、四値の Łukasiewicz 鎖。'),
+        col(12, h2('閉じている集まり', '0 と 6 を含み、not と impliesLukasiewicz で閉じるもの'), sets,
+          note('この 4 つですべて。値の間の段の数は 1・2・3・6 で、全体の段の数 6 の約数にあたる。0 と 6 だけを使うと二値論理になる。'))),
+    foot: 'B. Spector（2016）や S. Greco・R. Słowiński（2023）の七値論理、ジャイナ教の七句表示を七値論理として読む試みは、7 つの値が一列に並ばず、値ごとに決まった役割を持つ。0〜6 への割り当てが 1 つに決まらないので、入れていない。',
+  });
+}
+
+// ---- 6. 体の演算 ----
+function fieldFig() {
+  for (const a of V) {
+    assert.equal(S.add(a, S.negate(a)), 0);
+    if (a) { assert.equal(S.multiply(a, S.inverse(a)), 1); assert.equal(V.filter(b => S.multiply(a, b) === 1).length, 1); }
+    for (const b of V) {
+      assert.equal(S.add(S.subtract(a, b), b), a);
+      assert.equal(S.multiply(a, b) === 0, a === 0 || b === 0);
+      assert.equal(safe(S.divide)(a, b) != null, b !== 0);
+      if (b) assert.equal(S.multiply(S.divide(a, b), b), a);
+    }
+  }
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(S.inverse), [1, 4, 5, 2, 3, 6]);
+  assert.equal(safe(S.inverse)(0), null);
+  assert.deepEqual([S.not(2), S.negate(2)], [4, 5]);
+  assert.deepEqual(V.filter(x => S.negate(x) === x), [0]);
+  return page({
+    title: '体の演算　7 で割った余りの四則',
+    sub: '7 は素数なので、0 でないどの値でも割れる。行が a、列が b。色と数は結果の値。「—」は値が決まらないマス',
+    body: cols3(
+      block('add(a, b)', '和', table2(S.add), '足して、7 で割った余り。', '1 を足すと、輪を 1 歩進む。'),
+      block('subtract(a, b)', '差', table2(S.subtract), '引いて、7 で割った余り。', `${mono('add', 14)} の逆。同じ値どうしは 0。`),
+      block('multiply(a, b)', '積', table2(S.multiply, { mark: (a, b) => S.multiply(a, b) === 1 }), '太枠は、積が 1 になるマス。', '0 以外のどの行にも、1 が 1 つずつある。'))
+      + row(47,
+        block('divide(a, b)', '商', table2(S.divide), '0 で割るとき以外は、いつでも割れる。', `${mono('multiply(a, inverse(b))', 14)} と同じ。`),
+        col(12, h2('1 つの値を取る演算'), table1([['negate(x)', S.negate], ['inverse(x)', S.inverse], ['not(x)', S.not]]),
+          note(`${mono('negate', 14)} は足して 0 になる値、${mono('inverse', 14)} は掛けて 1 になる値。<br><b>逆数の組は 1 と 1、2 と 4、3 と 5、6 と 6。</b>0 に逆数は無い。<br>一列の ${mono('not', 14)}（下の段）は別の演算で、${mono('not(2)', 14)} は 4、${mono('negate(2)', 14)} は 5。${mono('negate', 14)} で動かないのは 0、${mono('not', 14)} で動かないのは 3。`, 564))),
+    foot: `和の単位元は 0、積の単位元は 1 で、一列の真ん中 3 は体では特別な値ではない。六値では 2・3・4 に逆数が無い。JavaScript の ${mono('+ − *', 14, SUB)} は 7 で割った余りにならないので、${mono('add', 14, SUB)}・${mono('subtract', 14, SUB)}・${mono('multiply', 14, SUB)} を使う。`,
+  });
+}
+
+// ---- 7. 平衡 7 進の桁との対応 ----
+function balancedFig() {
+  const flip = x => 0 - S.toBalanced(x);
+  for (const x of V) {
+    assert.equal(S.toBalanced(x), x - 3);
+    assert.equal(S.fromBalanced(S.toBalanced(x)), x);
+    assert.equal(S.fromBalanced(flip(x)), S.not(x));   // 否定は桁の符号の反転
+  }
+  // 桁どうしの和の下の桁（番号）と、桁上げ
+  const low = (a, b) => S.subtract(S.add(a, b), 3);
+  const carry = (a, b) => (S.toBalanced(a) + S.toBalanced(b) - S.toBalanced(low(a, b))) / 7;
+  for (const a of V) for (const b of V) assert.ok([-1, 0, 1].includes(carry(a, b)));
+  assert.equal(low(6, 6), 2); assert.equal(carry(6, 6), 1);
+  const side = (a, b) => cell(`<div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start"><b style="font-size: 14px">${a}</b>${text(b, 13, SUB)}</div>`, PANEL, 52, 'align-items: flex-start; padding-left: 16px');
+  const line = grid('210px repeat(7, 104px)',
+    side('桁', '平衡 7 進の 1 桁') + V.map(x => cell(mono(num(S.toBalanced(x)), 17, INK, 600), PANEL, 52, x === 3 ? MARK : '')).join('')
+    + side('値', '小さい順に数えた番号') + V.map(x => cell(`<span style="display: inline-flex; align-items: center; gap: 8px">${dot(x)}${mono(x, 18, C[x].fg, 600)}</span>`, C[x].bg, 52)).join(''));
+  const digit = v => mono(num(v - 3), 14, INK, 600);
+  const lowT = table2(low, { head: digit, mark: (a, b) => carry(a, b) !== 0, show: (r, h, mark) => cell(mono(num(r - 3), 15, C[r].fg, 600), C[r].bg, h, mark ? MARK : '') });
+  return page({
+    title: '平衡 7 進の桁との対応',
+    sub: 'balanced-radix の平衡 7 進の桁 −3〜3 を、小さい順に 0〜6 と数えた番号が sept-logic の値',
+    body: col(12, h2('桁と値', '太枠は桁の 0。値では 3（MIDDLE）'), line,
+        note(`値の大小が桁の大小になる（${mono('min', 14)}・${mono('max', 14)} は桁の小・大）。${mono('toBalanced(x)', 14)} は x − 3、${mono('fromBalanced(d)', 14)} は d + 3。`))
+      + row(47,
+        col(12, h2('符号の反転', '桁の符号を反転すると、番号は not になる'),
+          table1([['toBalanced(x)', S.toBalanced, true], ['反転した桁', flip, true], ['fromBalanced(…)', x => S.fromBalanced(flip(x))], ['not(x)', S.not]], 130),
+          note(`桁 ${mono('toBalanced(x)', 14)} の符号を反転して番号に戻すと、${mono('not(x)', 14)} と同じ値になる。<b>否定は、桁の符号の反転。</b>桁の 0（値 3）は動かない。`, 578)),
+        block('桁どうしの和の下の桁', '見出しもマスも桁', lowT, mono('subtract(add(a, b), 3)', 14, INK, 600), '番号での計算。太枠は、桁上げが起きるマス。')),
+    foot: `桁 3 + 3 = 6 は、平衡 7 進で（1, −1）と書く。下の桁 −1 の番号は 2 で、${mono('subtract(add(6, 6), 3)', 14, SUB)} も 2。桁の 0 は値 3 で、体の 0（和の単位元、値 0）とは別のもの。桁上げと複数桁の計算は balanced-radix の仕事で、実行時に balanced-radix は読み込まない。`,
+  });
+}
+
+// ---- 8. 7 つの値だからこそ ----
+function onlyFig() {
+  const serifCard = (title, inner, w = 480) => card(col(16, serifH(title), inner), w);
+  // 割り算ができる
+  const times = grid('80px repeat(7, 36px) 80px', cell(mono('x', 14, SUB), PANEL) + V.map(v => cell(hchip(v), PANEL)).join('') + cell(text('逆数', 14, SUB), PANEL)
+    + [1, 2, 3, 4, 5, 6].map(k => { assert.equal(V.filter(x => S.multiply(k, x) === 1).length, 1); return cell(mono(`${k} × x`, 14, INK, 600), PANEL) + V.map(x => vcell(S.multiply(k, x), 40, S.multiply(k, x) === 1)).join('') + vcell(S.inverse(k)); }).join(''), 10);
+  const divide = serifCard('割り算ができる', times + note('太枠は積が 1 になるマス。0 でないどの値の行にも 1 があるので、どの値にも逆数がある。7 が素数だから成り立つ。六値では 2・3・4 に逆数が無い。'));
+
+  // 真ん中の値がある
+  const X = v => 40 + 60 * v;
+  let g = `<path d="M 220 8 L 220 138" fill="none" stroke="${SUB}" stroke-width="1.5" stroke-dasharray="6 6"></path>`;
+  for (const a of [0, 1, 2]) { const b = S.not(a), h = 34 + 30 * (2 - a); assert.equal(b, 6 - a); g += `<path d="M ${X(a)} 88 C ${X(a)} ${88 - h}, ${X(b)} ${88 - h}, ${X(b)} 88" fill="none" stroke="${INK}" stroke-width="1.5"></path>`; }
+  assert.equal(S.not(3), 3);
+  g += V.map(v => node(v, [X(v), 112], 20)).join('');
+  const middle = serifCard('真ん中の値があり、否定で動かない', svg(440, 140, '0〜6 を一列に並べ、0 と 6、1 と 5、2 と 4 を弧で結んだ図。折り返しの軸は 3 の上にある', g)
+    + note(`${mono('not', 14)} は 3 を軸に折り返す。値が奇数個なので、軸の上に 3 がある。両端と真ん中の 0・3・6 だけを使うと、三値論理と同じ表になる。`));
+
+  // 何歩ずつ巡っても、すべてを通る
+  const orbit = d => { const seen = [0]; for (let x = S.add(0, d); x !== 0; x = S.add(x, d)) seen.push(x); return seen; };
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(d => orbit(d).length), [7, 7, 7, 7, 7, 7]);
+  const H = ngon(7, 70, 72, 54);
+  const hept = (d, aria) => svg(140, 140, aria, V.map(a => link(H[a], H[S.add(a, d)], 16, { width: 1.5 })).join('') + V.map(v => mini(v, H[v])).join(''));
+  const cap = (a, b) => `<div style="text-align: center; line-height: 22px"><b style="font-size: 14px">${a}</b><br>${text(b, 14, SUB)}</div>`;
+  const steps = serifCard('何歩ずつ巡っても、7 つすべてを通る', `<div style="display: flex; justify-content: space-between">${[1, 2, 3].map(d =>
+    col(6, hept(d, `${d} 歩ずつ進むと、${orbit(d).join('、')} の順に 7 つすべてを巡る`), cap(`${d} 歩ずつ`, mono(orbit(d).join(' '), 13, SUB)))).join('')}</div>`
+    + note('下の数は通る順。4 歩・5 歩・6 歩ずつでも、7 つすべてを通る。六値では、2 歩ずつだと 3 つ、3 歩ずつだと 2 つしか通らない。'));
+
+  // 総当たり
+  const all = V.flatMap(a => V.filter(b => b > a).map(b => [a, b]));
+  assert.equal(all.length, 21);
+  for (const a of V) assert.deepEqual([wins(a).length, loses(a).length], [3, 3]);
+  const both = (a, b, f) => V.filter(c => f(a).includes(c) && f(b).includes(c));
+  for (const [a, b] of all) assert.deepEqual([both(a, b, wins).length, both(a, b, loses).length], [1, 1]);
+  // 五値の総当たり（全員 2 勝 2 敗）では、共通して勝つ相手の数をそろえられない
+  const P5 = [0, 1, 2, 3, 4].flatMap(a => [0, 1, 2, 3, 4].filter(b => b > a).map(b => [a, b]));
+  let even5 = 0;
+  for (let m = 0; m < 1 << P5.length; m++) {
+    const beats = (a, b) => { const i = P5.findIndex(p => p[0] === Math.min(a, b) && p[1] === Math.max(a, b)); return (m >> i & 1) === (a < b ? 1 : 0); };
+    const w = a => [0, 1, 2, 3, 4].filter(b => b !== a && beats(a, b));
+    if ([0, 1, 2, 3, 4].every(a => w(a).length === 2) && new Set(P5.map(([a, b]) => w(a).filter(c => w(b).includes(c)).length)).size === 1) even5++;
+  }
+  assert.equal(even5, 0);
+  const big = s => `<span style="font-family: ${SERIF}; font-size: 34px; line-height: 40px; font-weight: 600">${s}</span>`;
+  const [c1] = both(0, 1, wins), [c2] = both(0, 1, loses);
+  const tournament = serifCard('引き分け無しで、全員が 3 勝 3 敗になる', col(10,
+    `<div style="display: flex; align-items: baseline; gap: 8px; white-space: nowrap">${big(all.length)}${text('組 ÷ 7 ＝', 15)}${big(all.length / 7)}${text('勝', 15)}<span style="margin-left: 10px">${text('半端が出ない', 14, SUB)}</span></div>`,
+    `<div style="display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 14px">${chip(0)}と${chip(1)}は、どちらも${chip(c1)}に勝ち、どちらも${chip(c2)}に負ける</div>`,
+    note(`違う 2 つの値の組は 21 組。${mono('prevail', 14)} では、どの 2 つの値にも、共通して勝つ相手と負ける相手がちょうど 1 つずつある。五値の総当たり（2 勝 2 敗）では、この形は作れない。`)));
+
+  // 等しいかどうかを式で書ける
+  const pow6 = x => [1, 2, 3, 4, 5].reduce(p => S.multiply(p, x), x);
+  const same = (a, b) => S.subtract(1, pow6(S.subtract(a, b)));
+  for (const a of V) { assert.equal(pow6(a), a ? 1 : 0); for (const b of V) assert.equal(same(a, b), a === b ? 1 : 0); }
+  const strip = grid('80px repeat(7, 44px)', cell(mono('x', 14, SUB), PANEL) + V.map(v => cell(hchip(v), PANEL)).join('') + cell(mono('x⁶', 14, INK, 600), PANEL) + V.map(x => vcell(pow6(x))).join(''), 10);
+  const equal = serifCard('等しいかどうかを式で書ける', strip
+    + note(`x を 6 回掛けた ${mono('x⁶', 14)} は、x が 0 なら 0、ほかは 1 になる。だから ${mono('1 − (a − b)⁶', 14)} は、a と b が同じなら 1、違えば 0。${mono('subtract', 14)} と ${mono('multiply', 14)} だけで書ける。`));
+  const stack = (...cards) => `<div style="display: flex; flex-direction: column; gap: 40px">${cards.slice(0, -1).join('')}<div style="flex: 1; display: flex">${cards.at(-1)}</div></div>`;
+
+  // 脚注の文
+  const powers3 = [3]; while (powers3.at(-1) !== 1) powers3.push(S.multiply(powers3.at(-1), 3));
+  assert.deepEqual(powers3, [3, 2, 6, 4, 5, 1]);
+  assert.deepEqual([...new Set([1, 2, 3, 4, 5, 6].map(x => S.multiply(x, x)))].sort(), [1, 2, 4]);
+  return page({
+    title: '7 つの値だからこそ成り立つこと',
+    sub: '値の数が 7（奇数で、素数）だから起きること。どれも実装を総当たりで確かめている',
+    body: stretch(stack(divide, steps), stack(middle, tournament, equal)),
+    foot: `3 を掛け続けると、0 以外の 6 つをすべて巡る（3 → 2 → 6 → 4 → 5 → 1）。${mono('prevail', 14, SUB)} で勝つ歩数 1・2・4 は、体の 0 でない平方数（${mono('multiply(x, x)', 14, SUB)} になる値）。0・2・4・6 だけを使うと、四値の Łukasiewicz 鎖にもなる（先行する論理との対応の図）。`,
+  });
+}
+
+// ---- 9. 3 つの勝ち方と、共通の相手 ----
+function paleyFig() {
+  const P = ngon(7, 135, 128, 100);
+  const NEXT = { 1: 2, 2: 4, 4: 1 };
+  for (const d of [1, 2, 4]) for (const a of V) {
+    const b = S.add(a, d);
+    assert.equal(S.prevail(a, b), a);
+    assert.equal(S.relation(S.multiply(2, a), S.multiply(2, b)), NEXT[d]);                         // 2 倍すると、次の勝ち方の矢印になる
+    assert.equal(S.prevail(S.multiply(2, a), S.multiply(2, b)), S.multiply(2, S.prevail(a, b)));
+  }
+  const hept = d => col(8, svg(270, 250, `${KIND[d].name}。どの値からも ${d} 歩先へ矢印が出ている`, V.map(a => link(P[a], P[S.add(a, d)], 24, KIND[d])).join('') + V.map(v => node(v, P[v], 20)).join('')),
+    `<div style="text-align: center; font-size: 14px; line-height: 22px"><b style="color: ${KIND[d].color}">${KIND[d].name}</b>　${d} 歩先に勝つ</div>`);
+  const twice = `<div style="flex: none; width: 95px; padding-top: 104px">${col(4, `<div style="text-align: center">${text('2 倍', 14, SUB)}</div>`, svg(95, 14, '', arrow(14, 7, 81, 7, { color: SUB, width: 1.5 })))}</div>`;
+  const kinds = `<div style="display: flex">${hept(1)}${twice}${hept(2)}${twice}${hept(4)}</div>`;
+
+  const both = (f, a, b) => V.filter(c => f(a).includes(c) && f(b).includes(c));
+  for (const a of V) for (const b of V) {
+    if (a !== b) assert.deepEqual([both(wins, a, b).length, both(loses, a, b).length], [1, 1]);
+    assert.equal(S.not(S.prevail(a, b)), S.succumb(S.not(a), S.not(b)));
+    assert.equal(S.prevail(S.add(a, 1), S.add(b, 1)), S.add(S.prevail(a, b), 1));
+    assert.equal(S.prevail(a, b), S.prevail(b, a));
+    assert.equal(S.prevail(a, S.succumb(a, b)), a);
+  }
+  const common = f => table2((a, b) => (a === b ? null : both(f, a, b)[0]));
+  const L = S.prevail(S.prevail(0, 1), 3), R = S.prevail(0, S.prevail(1, 3));
+  assert.notEqual(L, R);
+  const item = (title, body) => `<div style="font-size: 14px; line-height: 22px"><b>${title}</b><br>${body}</div>`;
+  return page({
+    title: '輪の演算　3 つの勝ち方と、共通の相手',
+    sub: '矢印は勝つ方から負ける方へ向かう。勝ち方の名前（信仰・希望・愛）は読み方の一例で、勝ち負けは設計上の約束',
+    body: col(14, kinds, note(`2 倍（${mono('multiply(2, x)', 14)}）すると、信仰の矢印は希望の矢印に、希望は愛に、愛は信仰に重なる。<br>勝つ方は変わらず、勝ち方だけが入れ替わるので、<b>3 つの勝ち方は対等。</b>`))
+      + cols3(
+        block('共通して勝つ相手', 'a も b も勝つ値', common(wins), 'どの 2 つの値にも、ちょうど 1 つある。', '同じ値どうしのマスは「—」。'),
+        block('共通して負ける相手', 'a も b も負ける値', common(loses), 'こちらも、ちょうど 1 つある。', '7 頂点の Paley トーナメントの性質。'),
+        col(14, h2('そのほかの性質'),
+          item('否定は、勝と負を入れ替える。', `${mono('not(prevail(a, b))', 14)} は ${mono('succumb(not(a), not(b))', 14)} と同じ。`),
+          item('輪を回しても、勝敗は同じ。', `${mono('prevail(add(a, 1), add(b, 1))', 14)} は ${mono('add(prevail(a, b), 1)', 14)} と同じ。`),
+          item('結合律は成り立たない。', `${mono('prevail(prevail(0, 1), 3)', 14)} は ${L}、<br>${mono('prevail(0, prevail(1, 3))', 14)} は ${R}。`))),
+    foot: `勝・負は、交換律・冪等律・吸収律（${mono('prevail(a, succumb(a, b))', 14, SUB)} は a）を満たす。いちばん強い値が無いので、3 つ以上の値に続けて使うと、順番で結果が変わる。正七角形には正反対の頂点が無く、sext-logic の ${mono('opposite', 14, SUB)} にあたる関数は無い。`,
+  });
+}
+
+// ---- 10. 値の読み方（七曜、ほかのすくみの案、名前の候補）----
+function readingsFig() {
+  const 曜 = ['日', '月', '火', '水', '木', '金', '土'];
+  for (const x of V) for (let n = 0; n <= 400; n++) assert.equal(S.add(x, n % 7), (x + n) % 7);
+  assert.equal(S.add(6, 1), 0); assert.equal(S.subtract(3, 1), 2); assert.equal(S.add(1, 100 % 7), 3); assert.equal(100 % 7, 2);
+  const named = x => cell(`<span style="display: inline-flex; align-items: center; gap: 6px">${dot(x)}${mono(x, 15, INK, 600)}${text(`${曜[x]}曜`, 14)}</span>`, C[x].bg, 44);
+  const side = (a, b) => cell(`<div style="display: flex; flex-direction: column; align-items: flex-start"><b style="font-size: 14px; white-space: nowrap">${a}</b>${b ? mono(b, 13, SUB) : ''}</div>`, PANEL, 44, 'align-items: flex-start; padding-left: 16px');
+  const week = grid('170px repeat(7, 116px)', [['今日', 'x', x => x], ['翌日', 'add(x, 1)', x => S.add(x, 1)], ['前日', 'subtract(x, 1)', x => S.subtract(x, 1)], ['100 日後', 'add(x, 100 % 7)', x => S.add(x, 100 % 7)]]
+    .map(([a, b, f]) => side(a, b) + V.map(x => named(f(x))).join('')).join(''));
+
+  // docs/OPERATIONS.md「ほかのすくみの案」と同じ式
+  const near = (a, b) => [0, 1, 1, 1, -1, -1, -1][S.relation(a, b)];
+  const outer = v => (v < 3 ? v : v - 1);   // 3 を除いた 6 つを、光の六色の輪の番号 0〜5 に
+  const oneSix = (a, b) => (a === 3 || b === 3 ? 0 : [0, 1, 1, 0, -1, -1][(outer(b) - outer(a) + 6) % 6]);
+  const tally = (f, a) => [1, -1, 0].map(r => V.filter(b => b !== a && f(a, b) === r).length);
+  for (const a of V) { assert.deepEqual(tally(near, a), [3, 3, 0]); assert.deepEqual(tally(oneSix, a), a === 3 ? [0, 0, 6] : [2, 2, 2]); }
+  const nearWins = a => V.filter(b => near(a, b) === 1);
+  assert.deepEqual([...new Set(V.flatMap(a => V.filter(b => b > a).map(b => nearWins(a).filter(c => nearWins(b).includes(c)).length)))].sort(), [0, 1, 2]);
+  const tones = f => table2(f, { show: (r, h) => tcell(r, h) });
+
+  // 1＋3＋3: どの値から見ても、勝つ 3 つは三すくみ、負ける 3 つも三すくみ
+  const cycle = T => { const [x] = T, y = T.find(t => t !== x && S.prevail(x, t) === x), z = T.find(t => t !== x && t !== y); assert.equal(S.prevail(y, z), y); assert.equal(S.prevail(z, x), z); return [x, y, z]; };
+  for (const a of V) { cycle(wins(a)); cycle(loses(a)); }
+  const tri = (T, cx) => { const Q = ngon(3, cx, 97, 28), c = cycle(T); return `<circle cx="${cx}" cy="95" r="46" fill="${PANEL}" stroke="${RULE}" stroke-width="1.5"></circle>${c.map((_, i) => link(Q[i], Q[(i + 1) % 3], 14, { width: 1.5 })).join('')}${c.map((v, i) => mini(v, Q[i], 12)).join('')}`; };
+  const view = svg(302, 176, '0 から見た図。0 は 1・2・4 に勝ち、3・5・6 に負ける。1・2・4 どうしも、3・5・6 どうしも三すくみになっている',
+    tri(wins(0), 56) + tri(loses(0), 246) + arrow(131, 95, 107, 95, { width: 2 }) + arrow(195, 95, 171, 95, { width: 2 }) + node(0, [151, 95], 18)
+    + label('0 が勝つ 3 つ', 56, 164) + label('0 が負ける 3 つ', 246, 164));
+
+  const NAMES = [['四枢要徳と三対神徳', '賢慮 正義 勇気 節制 信仰 希望 愛', '『カトリック教会のカテキズム』1805・1813'], ['七要素', '地 水 火 風 楽 苦 霊魂', '『沙門果経』が伝えるパクダ・カッチャーヤナの説'],
+    ['スペクトルの七色', '赤 橙 黄 緑 青 藍 紫', 'ニュートン『光学』（1704 年）の区分'], ['七金属', '金 銀 鉄 水銀 鉛 錫 銅', 'チョーサー『錬金術師の徒弟の話』の列挙順'], ['七宝', '金 銀 瑠璃 玻璃 硨磲 赤珠 瑪瑙', '『阿弥陀経』'],
+    ['七音', '宮 商 角 変徴 徴 羽 変宮', '『声律通考』。1 歩が音階の隣'], ['六方＋中', '東 南 上 中 下 北 西', 'not で東西・南北・上下が入れ替わる並べ方']];
+  const names = grid('150px repeat(7, 62px) 1fr', cell(text('読み方', 13, SUB), PANEL) + V.map(v => cell(hchip(v), PANEL)).join('') + cell(text('並びの由来', 13, SUB), PANEL)
+    + NAMES.map(([n, xs, from]) => cell(text(n, 14), PANEL) + xs.split(' ').map(x => cell(text(x, 15), '#ffffff', 40, INSET)).join('')
+      + cell(text(from, 13, SUB), '#ffffff', 40, `align-items: flex-start; padding-left: 14px; ${INSET}`)).join(''), 10);
+
+  return page({
+    title: '値の読み方（解釈の一例）',
+    sub: 'パッケージが定めているのは、0〜6 の値と演算の結果だけ。ここにある読み方は、どれも関数にしていない',
+    body: col(12, h2('七曜として使う', '日送りは add。それぞれの列は、いちばん上の x から見た日'), week,
+        note('n 日後は、n を 7 で割った余りだけ進む。100 を 7 で割った余りは 2 なので、100 日後は 2 歩先。土曜（6）の翌日は日曜（0）で、月が変わっても同じ順で巡る。'))
+      + col(14, cols3(
+          block('1〜3 歩先に勝つ', '近い 3 つに勝つ', tones(near), '全員 3 勝 3 敗で、引き分けが無い。', '共通して勝つ相手は、組によって 0〜2 つ。'),
+          block('1＋6', '中央の白と、光の六色', tones(oneSix), '3 は、どの値とも互角。', `外周の 6 つは、六値の ${mono('advantage', 14)} と同じ。`),
+          block('1＋3＋3', 'prevail の見方', view, '勝つ 3 つも、負ける 3 つも三すくみ。', 'どの値から見ても同じ形になる。')),
+        `<div style="display: flex; align-items: center; gap: 28px">${toneKey(1, 'a が有利')}${toneKey(0, '互角')}${toneKey(-1, 'b が有利')}${text('左の 2 つの表は、行が a、列が b。prevail とは別の決め方', 13, SUB)}</div>`)
+      + col(12, h2('名前の候補', '名前の並びを借りているだけで、演算は割り当てていない'), names),
+    foot: '名前の候補の由来と、すくみの表の式は docs/OPERATIONS.md「値の読み方（解釈の一例）」にある。7 つの手を 3 勝 3 敗にした先例に、Lovelace の <span style="white-space: nowrap">RPS-7</span>（2003 年）がある。勝ち方の名前に使った信仰・希望・愛は、名前の候補の 1 行目と同じ三対神徳。',
+  });
+}
+
 export const figures = {
   SeptNames: { title: 'SeptNames', png: 'names.png', html: namesFig() },
   SeptRing: { title: 'SeptRing', png: 'ring.png', html: ringFig() },
+  SeptChain: { title: 'SeptChain', png: 'chain_logic.png', html: chainFig() },
+  SeptSystems: { title: 'SeptSystems', png: 'chain_systems.png', html: systemsFig() },
+  SeptPrior: { title: 'SeptPrior', png: 'prior.png', html: priorFig() },
+  SeptField: { title: 'SeptField', png: 'field.png', html: fieldFig() },
+  SeptBalanced: { title: 'SeptBalanced', png: 'balanced.png', html: balancedFig() },
+  SeptOnlySeven: { title: 'SeptOnlySeven', png: 'only_seven.png', html: onlyFig() },
+  SeptPaley: { title: 'SeptPaley', png: 'paley.png', html: paleyFig() },
+  SeptReadings: { title: 'SeptReadings', png: 'readings.png', html: readingsFig() },
 };
