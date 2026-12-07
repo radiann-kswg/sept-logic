@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>RadianN.SeptLogic</AssemblyName>
+    <RootNamespace>RadianN.Logic</RootNamespace>
+    <!-- The only source file is shared with the Unity package. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <PackageId>RadianN.SeptLogic</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>radiann-kswg</Authors>
+    <Description>Seven-valued logic on the values 0..6: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms) and the arithmetic of the field GF(7), with conversion to the digits of balanced septenary.</Description>
+    <PackageTags>seven-valued-logic;septenary;sept;many-valued-logic;gf7;balanced-septenary</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/radiann-kswg/sept-logic</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/radiann-kswg/sept-logic.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../unity/Runtime/SeptLogic.cs" Link="SeptLogic.cs" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
