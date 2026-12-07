@@ -1,6 +1,8 @@
 // 値は 0〜6 の 7 つの整数。名前は読み方の一例で、どれも同じ値の定数。
 // 両端と真ん中の名前。0・3・6 だけを使うと、三値論理の 偽・中間・真 と同じ表になる。
 export const FALSE = 0, MIDDLE = 3, TRUE = 6;
+// 七つの美徳の名前（輪の演算 relation・prevail・succumb の読み方）。謙遜・寛大・兄弟愛・忍耐・貞潔・節食・勤勉
+export const HUMILITY = 0, LIBERALITY = 1, BROTHERLY_LOVE = 2, PATIENCE = 3, CHASTITY = 4, ABSTINENCE = 5, DILIGENCE = 6;
 
 function sept(value) {
   if (!Number.isInteger(value) || value < 0 || value > 6) {
@@ -56,3 +58,12 @@ export function fromBalanced(d) {
   return d + 3;
 }
 export function toBalanced(x) { return sept(x) - 3; }
+
+// 輪の演算: 値を 1 を足す向きの輪に並べ、何歩離れているかで決める。
+// 七つの美徳は読み方の一例で、優位は設計上の約束（7 頂点の Paley トーナメント）。
+// a から b へ進む歩数 b − a（mod 7）
+export function relation(a, b) { return (sept(b) - sept(a) + 7) % 7; }
+// 勝: b が 1・2・4 歩先（7 を法とする平方数）なら a、3・5・6 歩先なら b。同じ値どうしはその値
+export function prevail(a, b) { return [1, 1, 1, 0, 1, 0, 0][relation(a, b)] ? sept(a) : sept(b); }
+// 負: 勝で選ばれなかった方
+export function succumb(a, b) { return [1, 1, 1, 0, 1, 0, 0][relation(a, b)] ? sept(b) : sept(a); }

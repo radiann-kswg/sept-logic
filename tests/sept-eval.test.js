@@ -24,6 +24,14 @@ test('evaluates values, functions and infix operators mod 7', () => {
   equal(value('divide(3, 2) - 商(1, 3)'), 0);
 });
 
+test('reads the names of the virtues and the ring operations', () => {
+  equal(value('勝(謙遜, chastity)'), 0);
+  equal(value('succumb(humility, patience)'), 0);
+  equal(value('relation(DILIGENCE, humility)'), 1);
+  equal(value('prevail(brotherly_love, 節食)'), 5);
+  deepEqual(valueTable('prevail(a, 忍耐)').rows.map(row => row.result), [3, 1, 2, 3, 3, 3, 6]);
+});
+
 test('enumerates unassigned variables over 0 to 6', () => {
   const { variables, rows } = valueTable('a + b', { a: 3 });
   deepEqual(variables, ['b']);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Evaluate a seven-valued (0..6, mod 7) expression with the package's own functions.
-// Usage: node sept-eval.mjs "<expression>" [name=0..6|false|middle|true ...] [--json]
+// Usage: node sept-eval.mjs "<expression>" [name=0..6|false|middle|true|humility..diligence ...] [--json]
 // Variables left unassigned are enumerated as a table over 0..6.
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +10,10 @@ const MAX_FREE_VARIABLES = 3;
 const STATES = [0, 1, 2, 3, 4, 5, 6];
 // The words name the two ends and the middle of the order, one reading of the same integers.
 const WORDS = { false: 0, middle: 3, true: 6 };
-const VALUES = { ...Object.fromEntries(STATES.map(x => [String(x), x])), ...WORDS };
+// The seven virtues name the same integers for the ring operations.
+const VIRTUES = ['humility', 'liberality', 'brotherly_love', 'patience', 'chastity', 'abstinence', 'diligence'];
+const 美徳 = ['謙遜', '寛大', '兄弟愛', '忍耐', '貞潔', '節食', '勤勉'];
+const VALUES = { ...Object.fromEntries(STATES.flatMap(x => [String(x), VIRTUES[x], 美徳[x]].map(word => [word, x]))), ...WORDS };
 // Conversions to and from the signed digits of balanced septenary are left out: an expression has no negative numbers.
 const LEFT_OUT = ['fromBalanced', 'toBalanced'];
 // Every other function of the package by its own name (case-insensitive), plus the Japanese names.
@@ -19,6 +22,7 @@ const FUNCTIONS = {
     .map(name => [name.toLowerCase(), name])),
   否定: 'not', 論理積: 'and', 論理和: 'or', 含意: 'implies', 中央値: 'median', 小: 'min', 大: 'max', 鏡映: 'mirror',
   和: 'add', 差: 'subtract', 積: 'multiply', 商: 'divide', 反数: 'negate', 逆数: 'inverse',
+  関係: 'relation', 勝: 'prevail', 負: 'succumb',
 };
 const INFIX = { '+': sept.add, '-': sept.subtract, '*': sept.multiply };
 
@@ -122,7 +126,7 @@ function parseAssignment(text) {
   const match = /^([\p{L}_][\p{L}\p{N}_]*)=(.*)$/u.exec(text);
   const value = match?.[2].toLowerCase();
   if (!match || !Object.hasOwn(VALUES, value) || Object.hasOwn(VALUES, match[1].toLowerCase())) {
-    throw new SeptSyntaxError(`Invalid assignment "${text}" (use name=0..6 or false, middle, true)`);
+    throw new SeptSyntaxError(`Invalid assignment "${text}" (use name=0..6, false, middle, true or humility..diligence)`);
   }
   return [match[1], VALUES[value]];
 }
@@ -131,12 +135,14 @@ function main(argv) {
   const json = argv.includes('--json');
   const args = argv.filter(arg => arg !== '--json');
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
-    console.log('Usage: node sept-eval.mjs "<expression>" [name=0..6|false|middle|true ...] [--json]');
-    console.log('Values: 0 false, 1, 2, 3 middle, 4, 5, 6 true. Infix: + - * (mod 7), parentheses.');
+    console.log('Usage: node sept-eval.mjs "<expression>" [name=0..6|false|middle|true|humility..diligence ...] [--json]');
+    console.log('Values: 0 false 謙遜 humility, 1 寛大 liberality, 2 兄弟愛 brotherly_love, 3 middle 忍耐 patience,');
+    console.log('        4 貞潔 chastity, 5 節食 abstinence, 6 true 勤勉 diligence. Infix: + - * (mod 7), parentheses.');
     console.log('Functions: not 否定, and 論理積, or 論理和, nand, nor, xor, xnor, implies 含意, median 中央値,');
     console.log('           min 小, max 大, mirror 鏡映, impliesLukasiewicz, andLukasiewicz, orLukasiewicz,');
     console.log('           impliesGodel, impliesSugihara,');
-    console.log('           add 和, subtract 差, negate 反数, multiply 積, inverse 逆数, divide 商 (— where undefined).');
+    console.log('           add 和, subtract 差, negate 反数, multiply 積, inverse 逆数, divide 商 (— where undefined),');
+    console.log('           relation 関係, prevail 勝, succumb 負.');
     return args.length === 0 ? 2 : 0;
   }
   try {

@@ -45,7 +45,9 @@ namespace RadianN.Logic
 
             if ((int)SeptTruth.False != 0 || (int)SeptTruth.Middle != 3 || (int)SeptTruth.True != 6
                 || SeptTruth.Middle.Not() != SeptTruth.Middle || SeptTruth.True.Not() != SeptTruth.False
-                || Sept.Six.ToString() != "Six" || Sept.Three.Divide(Sept.Two) != Sept.Five)
+                || Sept.Diligence.ToString() != "Diligence" || (int)Sept.BrotherlyLove != 2
+                || Sept.Patience.Divide(Sept.BrotherlyLove) != Sept.Abstinence
+                || Sept.Humility.Prevail(Sept.Chastity) != Sept.Humility || Sept.Humility.Succumb(Sept.Patience) != Sept.Humility)
                 throw new System.Exception("named values failed");
             return count;
         }

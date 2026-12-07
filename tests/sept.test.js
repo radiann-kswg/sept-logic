@@ -6,6 +6,7 @@ import {
   mirror, min, max, not, and, or, nand, nor, xor, xnor, implies,
   impliesLukasiewicz, andLukasiewicz, orLukasiewicz, impliesGodel, impliesSugihara, median,
   add, subtract, negate, multiply, inverse, divide, fromBalanced, toBalanced,
+  HUMILITY, LIBERALITY, BROTHERLY_LOVE, PATIENCE, CHASTITY, ABSTINENCE, DILIGENCE, relation, prevail, succumb,
 } from '@radiann-kswg/sept-logic';
 
 const states = [0, 1, 2, 3, 4, 5, 6];
@@ -187,10 +188,45 @@ test('digits of balanced septenary: -3..3', () => {
   equal(Object.is(fromBalanced(-3), 0), true);
 });
 
+// 輪の演算。名前は七つの美徳、優位は Paley 型（docs/DESIGN.md「七つの美徳を用いる七すくみの例」）
+test('ring operations: steps and the Paley tournament of the seven virtues', () => {
+  deepEqual([HUMILITY, LIBERALITY, BROTHERLY_LOVE, PATIENCE, CHASTITY, ABSTINENCE, DILIGENCE], states);
+  deepEqual(table(prevail), [
+    [0, 0, 0, 3, 0, 5, 6],
+    [0, 1, 1, 1, 4, 1, 6],
+    [0, 1, 2, 2, 2, 5, 2],
+    [3, 1, 2, 3, 3, 3, 6],
+    [0, 4, 2, 3, 4, 4, 4],
+    [5, 1, 5, 3, 4, 5, 5],
+    [6, 6, 2, 6, 4, 5, 6],
+  ]);
+  const beats = (a, b) => a !== b && prevail(a, b) === a;
+  for (const a of states) {
+    equal(states.filter(b => beats(a, b)).length, 3);                      // 3 勝 3 敗
+    equal(states.filter(b => beats(b, a)).length, 3);
+    for (const b of states) {
+      equal(relation(a, b), subtract(b, a));
+      equal(add(a, relation(a, b)), b);
+      equal(beats(a, b), [1, 2, 4].includes(relation(a, b)));              // 1・2・4 歩先に勝つ
+      equal(prevail(a, b), prevail(b, a));                                 // 交換律
+      deepEqual([prevail(a, b), succumb(a, b)].sort(), [a, b].sort());
+      equal(prevail(a, succumb(a, b)), a);                                 // 吸収律
+      equal(prevail(add(a, 1), add(b, 1)), add(prevail(a, b), 1));         // 輪を回しても変わらない
+      equal(prevail(multiply(2, a), multiply(2, b)), multiply(2, prevail(a, b))); // 2 倍しても変わらない
+      equal(not(prevail(a, b)), succumb(not(a), not(b)));                  // 鏡映は勝と負を入れ替える
+      if (a !== b) {                                                       // どの 2 つにも、共通して勝つ相手と負ける相手が 1 つずつ
+        equal(states.filter(c => beats(a, c) && beats(b, c)).length, 1);
+        equal(states.filter(c => beats(c, a) && beats(c, b)).length, 1);
+      }
+    }
+  }
+  equal(states.some(a => states.some(b => states.some(c => prevail(prevail(a, b), c) !== prevail(a, prevail(b, c))))), true); // 結合律は成り立たない
+});
+
 test('rejects anything other than the integers 0 to 6', () => {
   const unary = [mirror, negate, inverse, toBalanced];
   const binary = [min, max, nand, nor, xor, xnor, implies, impliesLukasiewicz, andLukasiewicz, orLukasiewicz,
-    impliesGodel, impliesSugihara, add, subtract, multiply, divide];
+    impliesGodel, impliesSugihara, add, subtract, multiply, divide, relation, prevail, succumb];
   equal(new Set([...unary, ...binary, fromBalanced, median]).size, new Set(Object.values(S).filter(f => typeof f === 'function')).size);
   for (const input of [undefined, null, true, -1, 7, 1.5, '1', NaN, Infinity, 1n, {}, [1]]) {
     for (const op of unary) throws(() => op(input), RangeError);

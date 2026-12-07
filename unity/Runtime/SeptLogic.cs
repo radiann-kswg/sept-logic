@@ -1,27 +1,30 @@
 namespace RadianN.Logic
 {
-    /// <summary>The seven values 0..6 of the logic. The member names are the numbers; what the values stand for is not fixed by the package.</summary>
+    /// <summary>
+    /// The seven values 0..6 of the logic. The member names borrow seven virtues, one example reading of
+    /// the values (used by Relation, Prevail and Succumb); the operations are defined on the numbers.
+    /// </summary>
     public enum Sept
     {
-        Zero = 0,
-        One = 1,
-        Two = 2,
-        Three = 3,
-        Four = 4,
-        Five = 5,
-        Six = 6
+        Humility = 0,
+        Liberality = 1,
+        BrotherlyLove = 2,
+        Patience = 3,
+        Chastity = 4,
+        Abstinence = 5,
+        Diligence = 6
     }
 
     /// <summary>
     /// Names of the two ends and the middle of the order. With only these three values the chain logic
     /// gives the tables of three-valued logic (false, middle, true). One example reading; kept out of
-    /// the enum so that Sept.ToString() still gives the number names.
+    /// the enum so that Sept.ToString() still gives the names of the virtues.
     /// </summary>
     public static class SeptTruth
     {
-        public const Sept False = Sept.Zero;
-        public const Sept Middle = Sept.Three;
-        public const Sept True = Sept.Six;
+        public const Sept False = (Sept)0;
+        public const Sept Middle = (Sept)3;
+        public const Sept True = (Sept)6;
     }
 
     public static class SeptLogic
@@ -81,7 +84,7 @@ namespace RadianN.Logic
         /// <summary>Goedel implication: Six when left is at most right, otherwise right.</summary>
         public static Sept ImpliesGodel(this Sept left, Sept right)
         {
-            return Check(left, "left") <= Check(right, "right") ? Sept.Six : right;
+            return Check(left, "left") <= Check(right, "right") ? (Sept)6 : right;
         }
         /// <summary>
         /// Implication of the seven-element Sugihara chain (-3..3 counted as 0..6), the matrix of RM:
@@ -126,7 +129,7 @@ namespace RadianN.Logic
         }
 
         // Digits of balanced septenary, -3..3 (the same numbers as the unsigned digits of balanced-radix).
-        // The order is kept and the digit 0 is Three.
+        // The order is kept and the digit 0 is the value 3.
 
         public static Sept FromBalanced(int digit)
         {
@@ -134,5 +137,21 @@ namespace RadianN.Logic
             return (Sept)(digit + 3);
         }
         public static int ToBalanced(this Sept value) { return Check(value, "value") - 3; }
+
+        // Ring operations: the values on a ring in the direction of adding 1, decided by how many steps apart.
+        // The seven virtues are one reading; who prevails is a convention of this package (the Paley tournament on 7 points).
+
+        /// <summary>Steps from left to right around the ring: right - left (mod 7).</summary>
+        public static int Relation(this Sept left, Sept right) { return (Check(right, "right") - Check(left, "left") + 7) % 7; }
+        // Left prevails when right is 1, 2 or 4 steps ahead: the non-zero squares modulo 7.
+        private static bool LeftPrevails(Sept left, Sept right)
+        {
+            int d = left.Relation(right);
+            return d < 3 || d == 4;
+        }
+        /// <summary>The one that prevails: left when right is 1, 2 or 4 steps ahead (or the same value), right when 3, 5 or 6.</summary>
+        public static Sept Prevail(this Sept left, Sept right) { return LeftPrevails(left, right) ? left : right; }
+        /// <summary>The one Prevail does not choose.</summary>
+        public static Sept Succumb(this Sept left, Sept right) { return LeftPrevails(left, right) ? right : left; }
     }
 }
