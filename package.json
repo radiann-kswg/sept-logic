@@ -8,7 +8,7 @@
     "js/sept.js"
   ],
   "scripts": {
-    "test": "node --test tests/sept.test.js tests/vectors.test.js tests/sept-eval.test.js"
+    "test": "node --test tests/sept.test.js tests/vectors.test.js tests/sept-eval.test.js tests/siblings.test.js"
   },
   "license": "MIT",
   "repository": {

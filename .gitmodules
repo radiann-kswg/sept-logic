@@ -1,0 +1,6 @@
+[submodule "radix"]
+	path = radix
+	url = https://github.com/radiann-kswg/balanced-radix.git
+[submodule "trit"]
+	path = trit
+	url = https://github.com/radiann-kswg/trit-logic.git
