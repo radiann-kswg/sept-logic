@@ -30,7 +30,7 @@ test('balanced-radix: 平衡 7 進の桁は fromBalanced、小・大・反転は
     for (const v of states) {
       assert.deepEqual(R.digitwise(S.min, one(u), one(v)), R.and(one(u), one(v)));
       assert.deepEqual(R.digitwise(S.max, one(u), one(v)), R.or(one(u), one(v)));
-      // 桁の和の下の桁は、番号では add(u, v) − 3
+      // 桁の和の下の桁は、番号では subtract(add(u, v), 3)（引くのも 7 で割った余りの差）
       assert.deepEqual(R.toUnsigned(R.add(one(u), one(v)).word), [S.subtract(S.add(u, v), 3)]);
     }
   }
