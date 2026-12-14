@@ -1,8 +1,9 @@
-// README の図（10 枚）。node build.mjs sept で書き出す。
+// README の図（11 枚）。node build.mjs sept で書き出す。
 // 図に書く値・表・文は、実装（js/sept.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as S from '../../../js/sept.js';
 import { parse, evaluate } from '../../../skills/sept-logic/scripts/sept-eval.mjs';
+import * as R from '../../../cheatsheat/examples/radix.mjs';
 import { MONO, SERIF, INK, SUB, PANEL, RULE, h2, serifH, note, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
 
 const V = [0, 1, 2, 3, 4, 5, 6];
@@ -478,6 +479,120 @@ function readingsFig() {
   });
 }
 
+// ---- 11. 7 進の応用例（cheatsheat/） ----
+function appliedFig() {
+  const b = Number(R.b), seven = n => BigInt(n).toString(b);
+  const digitsOf = (n, w) => [...seven(n).padStart(w, '0')].map(Number);
+  // 桁のマス。色は値の色（一列の位置）と同じ
+  const dg = (v, w = 30) => `<span style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: ${w}px; height: 34px; border-radius: 6px; background: ${C[v].bg}; font-family: ${MONO}; font-size: 17px; font-weight: 600; color: ${C[v].fg}">${v}</span>`;
+  const word = (vs, gap = 3) => `<span style="display: inline-flex; gap: ${gap}px; vertical-align: middle">${vs.map(v => dg(Number(v))).join('')}</span>`;
+  const op = s => `<span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}; padding: 0 4px">${s}</span>`;
+  const line = (...xs) => `<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px">${xs.join('')}</div>`;
+  const EVIDENCE = { 案: '設計・シミュレーションの先例', 式: '一般の定義・式の適用', 報告: '著者の実験報告', 推定: '実装から導いた上限' };
+  const pill = k => `<span style="flex: none; border: 1px solid ${INK}; border-radius: 999px; padding: 1px 10px; font-size: 13px; line-height: 20px; font-weight: 700">${k}</span>`;
+  const badge = k => `<span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap">${pill(k)}${text(EVIDENCE[k], 13, SUB)}</span>`;
+  const evid = (k, checked) => `<div style="display: flex; align-items: center; gap: 10px">${pill(k)}${text(checked, 13, SUB)}</div>`;
+  const fcard = (no, name, sub, body, strong, k, checked) => card(col(12,
+    `<div style="display: flex; align-items: baseline; gap: 10px">${mono(no, 15, SUB, 600)}${serifH(name, 17)}</div>`,
+    text(sub, 13, SUB), body, `<div style="font-size: 14px; line-height: 22px">${strong}</div>`,
+    `<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid ${RULE}">${evid(k, checked)}</div>`).replace('flex-direction: column; gap: 12px', 'flex-direction: column; gap: 12px; height: 100%'));
+
+  // 1. 上位桁で割る（主例）
+  assert.deepEqual([R.b, R.y, R.x, R.k, R.W, R.N], [7n, 5n, 10n, 2, 4, 48n]);
+  const B = R.b ** BigInt(R.k), e = R.x * R.y - B;
+  assert.ok(R.N * e < B);
+  let flips = 0;
+  for (let n = 0n; n <= R.N; n++) {
+    const h = R.high(n);
+    assert.deepEqual([h.q, h.r, R.direct(n)], [n / R.y, n % R.y, n % R.y]);
+    if (n && h.q !== R.high(n - 1n).q) flips++;
+  }
+  assert.equal(flips, 9);
+  const ex = R.high(R.N);
+  assert.deepEqual([ex.top, ex.low, ex.q, ex.r], ['12', '54', 9n, 3n]);
+  const rem = (BigInt(parseInt(ex.low, b)) * R.y) / B;
+  assert.equal(rem, ex.r);
+  const tag = (s, color = SUB) => `<span style="font-size: 13px; line-height: 18px; color: ${color}; white-space: nowrap">${s}</span>`;
+  const stack = (inner, cap, color) => `<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">${inner}${tag(cap, color)}</div>`;
+  const bigLine = `<div style="display: flex; align-items: flex-start; gap: 10px">`
+    + stack(word(digitsOf(R.N, 2)), `n = 48`) + `<div style="padding-top: 6px">${op('×')}</div>`
+    + stack(word(digitsOf(R.x, 2)), `x = 10`) + `<div style="padding-top: 6px">${op('=')}</div>`
+    + `<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="display: flex; align-items: center; gap: 0">`
+    + `<span style="display: inline-flex; gap: 3px; padding: 4px; border-radius: 9px; box-shadow: inset 0 0 0 2px ${INK}">${[...ex.top].map(v => dg(+v)).join('')}</span>`
+    + `<span style="width: 2px; height: 46px; margin: 0 8px; background: ${INK}"></span>`
+    + `<span style="display: inline-flex; gap: 3px; padding: 4px">${[...ex.low].map(v => dg(+v)).join('')}</span></div>`
+    + `<div style="display: flex; gap: 40px">${tag(`上位 2 桁 → 商 ${ex.q}`, INK)}${tag(`下位 2 桁 → 余り ${ex.r}`, INK)}</div></div></div>`;
+  const steps = grid('236px 1fr', [
+    ['B = 7² = 49', '落とす 2 桁ぶんの重み'],
+    [`x = ⌈49 ÷ 5⌉ = ${R.x}`, '7 進では 13。これを掛けるだけで割り算になる'],
+    [`e = 5x − 49 = ${e}`, `最大入力 48 でも 48 × ${e} = ${R.N * e} < 49。補正なしで全 49 入力の商が合う`],
+    [`余り = ⌊下位 × 5 ÷ 49⌋`, `下位 2 桁 54（十進 ${parseInt(ex.low, b)}）× 5 ÷ 49 → ${rem}。同じ条件で全入力が合う`],
+  ].map(([a, c]) => cell(mono(a, 14, INK, 600), PANEL, 40, 'align-items: flex-start; padding-left: 14px') + cell(text(c, 13), '#ffffff', 40, `align-items: flex-start; padding-left: 14px; ${INSET}`)).join(''), 10);
+  const main = card(col(18, row(40, bigLine, `<div style="padding-top: 2px">${note('7 進 2 桁の n を 5 で割る。積を丸めずに 4 桁取り、縦線で切って読む。マスの中は 7 進の桁、ほかの数は十進。', 380)}</div>`),
+    steps, evid('案', '全 49 入力と、cheatsheat/README.md の境界の表 20 行を照合')));
+  const head1 = `<div style="display: flex; align-items: baseline; gap: 10px">${mono('1', 15, SUB, 600)}${serifH('整数乗除算　5 で割る商を、積の上位 2 桁から読む', 17)}</div>`;
+
+  // 2. 多重集合
+  const A = [6n, 0n, 1n], Cw = [1n, 1n, 1n];
+  const bg = R.bag(6n, 1n);
+  assert.deepEqual(bg, { common: 1n, left: 5n, complement: 0n });
+  assert.equal(R.total(A), 7n);
+  const kv = (k, v) => `<span style="display: inline-flex; align-items: center; gap: 8px">${text(k, 13, SUB)}${dg(Number(v))}</span>`;
+  const c2 = fcard('2', '多重集合', '1 桁 = 1 要素の個数（0〜6 個）', col(10, line(text('個数', 13, SUB), dg(6), op('と'), dg(1)), line(kv('共通', bg.common), kv('差', bg.left), kv('補', bg.complement))),
+    '共通は小さい方、差は引き算、補は 6 から引く。', '式', '49 対をコピーの列挙と照合');
+
+  // 3. ワード内並列（ガード付き比較）
+  const flags = R.compare(A, Cw);
+  const bitsOf = v => Number(v).toString(2).padStart(Number(R.bits), '0');
+  const lanes = [0, 1, 2].map(i => Number((flags >> (BigInt(2 - i) * (R.bits + 1n))) & 1n));
+  assert.deepEqual(lanes, [1, 0, 1]);
+  const bitrow = (label2, vs, guard) => `<div style="display: flex; align-items: center; gap: 8px">${`<span style="width: 34px">${text(label2, 13, SUB)}</span>`}${vs.map(v => `<span style="font-family: ${MONO}; font-size: 15px; letter-spacing: 1px; padding: 2px 6px; border-radius: 4px; background: ${PANEL}"><b>${guard}</b>${bitsOf(v)}</span>`).join('')}</div>`;
+  const c3 = fcard('3', 'ワード内並列', '1 桁 = 3 ビット＋見張り 1 ビット', col(6, bitrow('X', A, '1'), bitrow('Y', Cw, '0'),
+    `<div style="display: flex; align-items: center; gap: 8px"><span style="width: 34px">${text('X≥Y', 13, SUB)}</span>${lanes.map(f => `<span style="width: 59px; text-align: center; font-size: 14px; font-weight: 700; color: ${f ? C[6].fg : C[0].fg}">${f ? '真' : '偽'}</span>`).join('')}</div>`),
+    '見張りを立てて引き算 1 回。残った見張りが答え。', '報告', '3 レーン全 117649 対を照合');
+
+  // 4. 反射 Gray と Morton
+  const seq = [5, 6, 7, 8].map(n => R.gray(digitsOf(n, 3).map(BigInt)));
+  seq.forEach((w, i) => { if (i) assert.equal(w.filter((d, j) => d !== seq[i - 1][j]).length, 1); });
+  const all = Array.from({ length: 343 }, (_, n) => R.gray(digitsOf(n, 3).map(BigInt)));
+  all.forEach((w, i) => { if (i) { const d = w.map((v, j) => v - all[i - 1][j]).filter(Boolean); assert.equal(d.length, 1); assert.ok(d[0] === 1n || d[0] === -1n); } });
+  const c4 = fcard('4', '反射 Gray 符号', '数えるたびに 1 桁だけ ±1', col(8, ...[5, 6, 7, 8].map((n, i) => line(`<span style="width: 34px">${mono(seven(n).padStart(3, '0'), 13, SUB)}</span>`, op('→'), word(seq[i])))),
+    '上の桁の和が奇数なら、次の桁を 6 − a に折り返す。', '式', '3 桁全 343 語を再帰生成と照合');
+  const X = [0n, 1n], Y = [1n, 0n], mc = R.morton(X, Y);
+  assert.deepEqual(mc, [1n, 0n, 0n, 1n]);
+  assert.deepEqual(R.split(mc), [X, Y]);
+  const lbl = ['y', 'x', 'y', 'x'];
+  const c5 = fcard('4', 'Morton 順', 'x と y の桁を交互に並べる', col(10, line(text('x =', 13, SUB), word(X), text('y =', 13, SUB), word(Y)),
+    `<div style="display: flex; gap: 3px">${mc.map((v, i) => `<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px">${dg(Number(v))}${mono(lbl[i], 13, SUB)}</span>`).join('')}</div>`),
+    '各段で 7×7 の区画を x + 7y の順に選ぶ。', '式', '2 桁座標 2401 点で往復');
+
+  // 5. 記号列とトライ
+  const ix = R.index(A);
+  assert.equal(ix.rank(1n, 3), 1);
+  assert.equal(ix.select(1n, 0), 2);
+  const count = R.trie([[0n, 1n], [0n, 2n], [1n, 0n]]);
+  assert.equal(count([0n]), 2);
+  const c6 = fcard('5', '記号列・トライ', '1 桁 = 7 種類の記号のどれか', col(8, line(text('列', 13, SUB), word(A)), line(mono('rank(1, 3) = 1', 14), `<span style="width: 10px"></span>`, mono('select(1, 0) = 2', 14)),
+    line(text('語', 13, SUB), word([0, 1]), word([0, 2]), word([1, 0])), line(text('先頭が', 13, SUB), dg(0), text('の語は', 13, SUB), mono('2', 15, INK, 700), text('個', 13, SUB))),
+    '記号ごとの出現位置と、最大 7 分岐の木で数える。', '推定', '空列と 3 桁全列の 344 列を照合');
+
+  // 6. 先読み加算
+  const sum = R.prefix([6n, 6n, 6n], [0n, 0n, 0n], 1n);
+  assert.deepEqual(sum, [1n, 0n, 0n, 0n]);
+  const c7 = fcard('6', '先読み加算', '局所和 7 以上で生成 G、6 で伝播 P', col(8, line(word([6, 6, 6]), op('+'), word([0, 0, 0]), op('+ 1')),
+    line(text('局所和', 13, SUB), ...[6, 6, 6].map(() => `<span style="width: 30px; text-align: center; font-family: ${MONO}; font-size: 15px; font-weight: 700">P</span>`)),
+    line(op('='), word(sum))),
+    '(G, P) を区間ごとにまとめ、区間を倍にしていく。', '式', '3 桁全対とキャリーの 235298 件を照合');
+
+  return page({
+    title: '7 進の応用例　位取りで使う 6 系統',
+    sub: '本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う。cheatsheat/ のデモの値をそのまま描いた',
+    body: col(12, head1, main) + `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch">${[c2, c3, c4, c5, c6, c7].join('')}</div>`
+      + `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px">${text('根拠の強さ', 13, SUB)}${Object.keys(EVIDENCE).map(badge).join('')}</div>`,
+    foot: '根拠の強さは、2〜7 進の比較表（bit-logic-cheatsheat の docs/radix.md）の 7 進の行。どれも二値 CPU 上の JavaScript のデモで、7 値の信号で動く回路や処理速度は確かめていない。同じ定数除算や先読み加算を 7 値で採用した製品も、一次資料では見つかっていない。',
+  });
+}
+
 export const figures = {
   SeptNames: { title: 'SeptNames', png: 'names.png', html: namesFig() },
   SeptRing: { title: 'SeptRing', png: 'ring.png', html: ringFig() },
@@ -489,4 +604,5 @@ export const figures = {
   SeptOnlySeven: { title: 'SeptOnlySeven', png: 'only_seven.png', html: onlyFig() },
   SeptPaley: { title: 'SeptPaley', png: 'paley.png', html: paleyFig() },
   SeptReadings: { title: 'SeptReadings', png: 'readings.png', html: readingsFig() },
+  SeptApplied: { title: 'SeptApplied', png: 'applied.png', html: appliedFig() },
 };

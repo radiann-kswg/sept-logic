@@ -6,7 +6,7 @@
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sept.js` と `skills/sept-logic/scripts/sept-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 3 つに勝ち、3 つに負ける」「どの 2 つの値にも、共通して勝つ相手と負ける相手がちょうど 1 つずつある」「0・3・6 だけを使うと三値論理と同じ表になる」「五値の総当たりでは、この形は作れない」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
-図 1・2 は README の冒頭に、図 3〜10 は README の「詳しく」の章の中に置いています。
+図 1・2 は README の冒頭に、図 3〜11 は README の「詳しく」の章の中に置いています。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
@@ -20,21 +20,22 @@
 | 8 | `only_seven.png` | SeptOnlySeven | 7 つの値だからこそ。割り算ができる、真ん中の値が否定で動かない、何歩ずつ巡っても 7 つすべてを通る、引き分け無しで全員が 3 勝 3 敗になる、等しいかどうかを式で書ける | `README.md`「7 つの値だからこそ」、`docs/OPERATIONS.md`「7 つの値だからこそ」 |
 | 9 | `paley.png` | SeptPaley | 3 つの勝ち方（1 歩先・2 歩先・4 歩先）の矢印と、2 倍で勝ち方が入れ替わること。共通して勝つ相手・負ける相手の表。否定・輪の回転・結合律 | `README.md`「輪の演算（七つの美徳の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 10 | `readings.png` | SeptReadings | 解釈の一例。七曜の日送りの表、ほかのすくみの案（1〜3 歩先に勝つ・1＋6・1＋3＋3）、名前の候補 | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「値の読み方（解釈の一例）」 |
+| 11 | `applied.png` | SeptApplied | 7 進の応用例。48 × 13（7 進）の積を上位 2 桁と下位 2 桁に切って商と余りを読む手順と条件、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例、根拠の強さ（案・式・報告・推定） | `README.md`「応用例（7 進の位取り）」、`cheatsheat/README.md`、`cheatsheat/examples/radix.mjs` |
 
-書き出し: 2026-12-07。v0.1.0 に対応。
+書き出し: 2026-12-07（図 11 は 2026-12-14）。v0.1.0 に対応。
 
 ## 図の直し方
 
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs sept           # 10 枚すべて
+node docs/design/work/build.mjs sept           # 11 枚すべて
 node docs/design/work/build.mjs sept SeptRing  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/sept.mjs` | 10 枚の図の定義。`js/sept.js` と式評価スクリプトを実行して値と表を作り、図の文を `assert` で確かめる |
+| `work/sept.mjs` | 11 枚の図の定義。`js/sept.js` と式評価スクリプト（図 11 は `cheatsheat/examples/radix.mjs`）を実行して値と表を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sept/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、頁「sept-logic」と 10 枚の枠（高さと名前）を書き足す。1 段目が冒頭の 2 枚、2 段目からが「詳しく」の図 |

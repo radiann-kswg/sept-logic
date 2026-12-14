@@ -398,9 +398,36 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 </details>
 
 <details>
+<summary><b>応用例（7 進の位取り）</b>　定数除算・多重集合・ワード内並列・Gray と Morton・記号列・先読み加算</summary>
+
+![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](docs/design/images/applied.png)
+
+本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う例を [cheatsheat/](cheatsheat/README.md) に置いています。どれも BigInt を使う JavaScript のデモで、パッケージの公開 API には入れていません。
+
+| 系統 | デモの例 | 根拠の強さ |
+| --- | --- | --- |
+| 1 整数乗除算 | 7 進 2 桁の n に 13（7 進）を掛け、上位 2 桁を商、下位 2 桁から余りを読む（5 で割る） | 案 |
+| 2 多重集合 | 1 桁を 1 要素の個数（0〜6）にし、共通・差・補を桁ごとに求める | 式 |
+| 3 ワード内並列 | 1 桁を 3 ビット＋見張り 1 ビットに詰め、引き算 1 回で全桁の大小を比べる | 報告 |
+| 4 Gray・Morton | 反射 Gray 符号（1 桁だけ ±1 ずつ変わる順）と、x・y の桁を交互に並べる Morton 順 | 式 |
+| 5 記号列・トライ | 7 種類の記号の rank／select と、最大 7 分岐のトライ | 推定 |
+| 6 先読み加算 | 局所和が 7 以上なら生成、6 なら伝播として、桁上げを区間ごとにまとめる | 式 |
+
+```sh
+node cheatsheat/examples/demo.mjs
+node --test cheatsheat/tests/radix.test.mjs
+```
+
+- 根拠の強さ（実装・報告・案・式・推定）と未確認の点は、[cheatsheat/README.md](cheatsheat/README.md)「7進の先行例と未確認の点」にあります。2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) です。
+- 確かめたのは二値 CPU 上の計算だけです。7 値の信号で動く回路の動作と処理速度は確かめていません。
+- このテストは `npm test` には入っていません。上のコマンドで別に実行します。
+
+</details>
+
+<details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-- テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。
+- テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。応用例のテストは `node --test cheatsheat/tests/radix.test.mjs` で別に実行します。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sept.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
