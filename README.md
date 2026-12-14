@@ -16,7 +16,6 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 | 5 | | 節食 `ABSTINENCE` |
 | 6 | 真 `TRUE` | 勤勉 `DILIGENCE` |
 
-![値と名前の早見表。7 つの値それぞれの、JavaScript と C# の定数（一列の名前・七つの美徳の名前）、式評価で書ける語。下に、同じ演算の 3 つの書き方と、式評価の記号と日本語名](docs/design/images/names.png)
 
 - 値は整数 `0`〜`6` です。どの名前も同じ値の定数で、混ぜて書けます。7 つの値が何を表すかは決めていません（一列の名前や七つの美徳の名前は、解釈の一例です）。
 - 3 は値の並びの真ん中で、否定 `not` で動かない値は 3 だけです。0・3・6 だけを使うと、trit-logic の `false`・`null`・`true` と同じ表になります。
@@ -49,7 +48,6 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 体 | 7 で割った余りの四則 | `add`・`subtract`・`negate`・`multiply`・`inverse`・`divide` |
 | 輪 | 1 を足す向きの輪の上の歩数 | `relation`・`prevail`・`succumb` |
 
-![七つの美徳の輪。7 つの値を輪に並べ、1 歩先・2 歩先・4 歩先に勝つことを矢印で示す。右に勝の表と、3 つの勝ち方の名前](docs/design/images/ring.png)
 
 `and`・`or` は一列の小さい方・大きい方で、`min`・`max` の別名です。輪の演算の名前は七つの美徳から借りたもので、美徳は値の読み方の一例です。
 
@@ -61,6 +59,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 
 <details>
 <summary><b>値の名前と予約語</b>　言語ごとの定数、式評価で書ける語、範囲外の値</summary>
+
+![値と名前の早見表。7 つの値それぞれの、JavaScript と C# の定数（一列の名前・七つの美徳の名前）、式評価で書ける語。下に、同じ演算の 3 つの書き方と、式評価の記号と日本語名](docs/design/images/names.png)
 
 #### 値の名前
 
@@ -249,6 +249,8 @@ subtract(add(6, 6), 3); // 2: 桁 3 + 3 の下の桁は −1（番号 2）
 
 値を 1 を足す向きに輪に並べます。名前は、七つの大罪に対置される七つの美徳（謙遜・寛大・兄弟愛・忍耐・貞潔・節食・勤勉）から借りています。美徳は読み方の一例で、どちらが勝つかは設計上の約束（ゲームの相性）です。
 
+![七つの美徳の輪。7 つの値を輪に並べ、1 歩先・2 歩先・4 歩先に勝つことを矢印で示す。右に勝の表と、3 つの勝ち方の名前](docs/design/images/ring.png)
+
 ![3 つの勝ち方（1 歩先・2 歩先・4 歩先）の矢印と、2 倍で勝ち方が入れ替わること。どの 2 つの値にも、共通して勝つ相手と負ける相手が 1 つずつある表](docs/design/images/paley.png)
 
 ```js
@@ -404,7 +406,7 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 </details>
 
 <details>
-<summary><b>応用例（7 進の位取り）</b>　定数除算・多重集合・ワード内並列・Gray と Morton・記号列・先読み加算</summary>
+<summary><b>応用例（7 進の桁）</b>　定数での割り算、多重集合、Gray・Morton、先読み加算</summary>
 
 ![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](docs/design/images/applied.png)
 
@@ -439,7 +441,7 @@ powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っていて、`.ps1` は最後に応用例の C# 版（`cheatsheat/tests/Test-SeptRadix.ps1`）も別のプロセスで走らせます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - PDF: `node docs/design/work/pdf.mjs` で、この README・応用例・仕様書・図の一覧・.NET の README・スキルの説明を A4 の PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。
-- 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sept.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
+- 図: `node docs/design/work/build.mjs sept` で書き出します。図の定義は `docs/design/work/sept.mjs` にあり、表のマスは `js/sept.js` の実行結果、図に書いた文は `assert` で確かめています。同じ図を Claude Design のキャンバスにも置いていますが、直すのは作図スクリプトの方です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
 </details>
 
