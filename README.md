@@ -420,14 +420,14 @@ node --test cheatsheat/tests/radix.test.mjs
 
 - 根拠の強さ（実装・報告・案・式・推定）と未確認の点は、[cheatsheat/README.md](cheatsheat/README.md)「7進の先行例と未確認の点」にあります。2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) です。
 - 確かめたのは二値 CPU 上の計算だけです。7 値の信号で動く回路の動作と処理速度は確かめていません。
-- このテストは `npm test` には入っていません。上のコマンドで別に実行します。
+- このテストは `npm test` にも入っています。上のコマンドは応用例だけを確かめるときに使います。
 
 </details>
 
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-- テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。応用例のテストは `node --test cheatsheat/tests/radix.test.mjs` で別に実行します。
+- テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っています。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sept.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
