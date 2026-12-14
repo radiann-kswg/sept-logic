@@ -432,6 +432,7 @@ powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っていて、`.ps1` は最後に応用例の C# 版（`cheatsheat/tests/Test-SeptRadix.ps1`）も別のプロセスで走らせます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
+- PDF: `node docs/design/work/pdf.mjs` で、この README・応用例・仕様書・図の一覧・.NET の README・スキルの説明を A4 の PDF にします（pandoc と Google Chrome が要ります）。出力先は `docs/design/work/out/pdf/` で、Git には入れません。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sept.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
 </details>

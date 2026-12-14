@@ -42,6 +42,7 @@ node docs/design/work/build.mjs sept SeptRing  # 1 枚だけ
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sept/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、4 つの頁（値と読み方・論理・含意と先行事例・輪・体の演算と平衡 7 進・応用例）と 13 枚の枠（高さと名前）を書き足す。すでにある枠は、キャンバス上で動かした位置と頁を保つ |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sept.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
+| `work/pdf.mjs` | README・`cheatsheat/README.md`・`docs/OPERATIONS.md`・この一覧・`dotnet/README.md`・`skills/sept-logic/SKILL.md` を、図と同じ書体と色で A4 の PDF にする。pandoc で HTML にして、畳んだ章を開き、Chrome で印刷する。出力は `work/out/pdf/`（Git には入れない）。pandoc と Chrome の場所は環境変数 `PANDOC`・`CHROME` で変えられる |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Sept*.dc.html` をキャンバスの `project/` へ送ります。
 
