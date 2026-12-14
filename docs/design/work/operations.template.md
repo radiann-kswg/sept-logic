@@ -14,7 +14,7 @@ sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの�
 
 | 見方 | 並べ方 | 演算 |
 | --- | --- | --- |
-| 一列 | 0 < 1 < 2 < 3 < 4 < 5 < 6 と一列にする。0 が偽の端、6 が真の端、3 が真ん中 | `not` `and` `or` `nand` `nor` `xor` `xnor` `implies` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `impliesSugihara` `median` |
+| 一列 | 0 < 1 < 2 < 3 < 4 < 5 < 6 と一列にする。0 が偽の端、6 が真の端、3 が真ん中 | `not` `and` `or` `nand` `nor` `xor` `xnor` `implies` `median` `min` `max` `mirror` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `impliesSugihara` |
 | 体 | 7 で割った余りの四則（GF(7)） | `add` `subtract` `negate` `multiply` `inverse` `divide` |
 | 輪 | 1 を足す向きに輪にし、何歩離れているかで決める | `relation` `prevail` `succumb` |
 
@@ -48,10 +48,6 @@ sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの�
 
 ## 一列の論理
 
-![一列の論理。not の表と、and・or・nand・nor・xor の 7×7 の表](design/images/chain_logic.png)
-
-![含意の 4 通り（implies・impliesLukasiewicz・impliesGodel・impliesSugihara）と、andLukasiewicz・orLukasiewicz の表。a = 3、b = 2 のマスに枠がある](design/images/chain_systems.png)
-
 0 < 1 < 2 < 3 < 4 < 5 < 6 の並びの上で決まる論理です。読み方の一例として、0 が偽、6 が真、3 が真ん中で、その間に 2 段階ずつの中間があります。定数は `FALSE`（0）・`MIDDLE`（3）・`TRUE`（6）で、C# では `SeptTruth.False`・`Middle`・`True` です。
 
 {{unary not}}
@@ -70,13 +66,15 @@ sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの�
 
 {{binary xnor}}
 
+![含意の 4 通り（implies・impliesLukasiewicz・impliesGodel・impliesSugihara）と、andLukasiewicz・orLukasiewicz の表。a = 3、b = 2 のマスに枠がある](design/images/chain_systems.png)
+
 {{binary implies}}
 
 `not`・`and`・`or` は、交換律・結合律・分配律・ド・モルガンの法則を満たします。
 
 ### Łukasiewicz（Ł₇）
 
-値を 0・⅙・⅓・½・⅔・⅚・1 と読むと、Łukasiewicz の七値論理の式そのものです。指定値は 6 だけです。
+値を 0・⅙・⅓・½・⅔・⅚・1 と読むと、Łukasiewicz の七値論理の式そのものです。指定値（真として扱う値）は 6 だけです。
 
 {{binary impliesLukasiewicz}}
 
@@ -123,8 +121,6 @@ Sugihara 鎖は、整数の上で否定を符号の反転、含意を「`x ≤ y
 - ジャイナ教の七句表示（saptabhaṅgī）を七値論理として読む試み。
 
 ## 体の演算
-
-![体の演算。add・subtract・multiply・divide の表と、negate・inverse・not の表。積が 1 になるマスに枠がある](design/images/field.png)
 
 7 で割った余りの四則です。7 は素数なので、0 でないどの値にも逆数があり、割り算ができます。
 
