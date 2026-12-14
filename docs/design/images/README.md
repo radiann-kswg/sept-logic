@@ -6,7 +6,7 @@
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sept.js` と `skills/sept-logic/scripts/sept-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 3 つに勝ち、3 つに負ける」「どの 2 つの値にも、共通して勝つ相手と負ける相手がちょうど 1 つずつある」「0・3・6 だけを使うと三値論理と同じ表になる」「五値の総当たりでは、この形は作れない」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
-図 1・2 は README の冒頭に、図 3〜11 は README の「詳しく」の章の中に置いています。
+図 1・2 は README の冒頭に、図 3〜11 は README の「詳しく」の章の中に、図 13 は「使い方」に置いています。図 12 は `cheatsheat/README.md` に、図 11 はそこにも置いています。図 3〜10 は `docs/OPERATIONS.md` の該当する節にも置いています。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
@@ -21,24 +21,26 @@
 | 9 | `paley.png` | SeptPaley | 3 つの勝ち方（1 歩先・2 歩先・4 歩先）の矢印と、2 倍で勝ち方が入れ替わること。共通して勝つ相手・負ける相手の表。否定・輪の回転・結合律 | `README.md`「輪の演算（七つの美徳の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 10 | `readings.png` | SeptReadings | 解釈の一例。七曜の日送りの表、ほかのすくみの案（1〜3 歩先に勝つ・1＋6・1＋3＋3）、名前の候補 | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「値の読み方（解釈の一例）」 |
 | 11 | `applied.png` | SeptApplied | 7 進の応用例。48 × 13（7 進）の積を上位 2 桁と下位 2 桁に切って商と余りを読む手順と条件、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例、根拠の強さ（案・式・報告・推定） | `README.md`「応用例（7 進の位取り）」、`cheatsheat/README.md`、`cheatsheat/examples/radix.mjs` |
+| 12 | `bounds.png` | SeptBounds | 上位桁で割れる範囲。主例（B = 49、x = 10、n = 0〜48）と、入力を広げる・落とす桁を 1 桁にする・十分条件を外す（除数 13）の 3 通りで、どの n から破れるか。D は商が合っても直接求めた余りが破れる例 | `cheatsheat/README.md`「1.」の「範囲を変えるとき」「十分条件の限界」、`cheatsheat/examples/radix.mjs` |
+| 13 | `packages.png` | SeptPackages | 4 つの入り口（npm・Unity パッケージ・.NET・Claude Code プラグイン）と、どれも 2 の否定が 4 になる書き方。同じ結果であることの確かめ方 3 つ | `README.md`「使い方」、`dotnet/RadianN.SeptLogic.csproj`、`package.json` |
 
-書き出し: 2026-12-07（図 11 は 2026-12-14）。v0.1.0 に対応。
+書き出し: 2026-12-07（図 11〜13 は 2026-12-14）。v0.1.0 に対応。
 
 ## 図の直し方
 
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs sept           # 11 枚すべて
+node docs/design/work/build.mjs sept           # 13 枚すべて
 node docs/design/work/build.mjs sept SeptRing  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/sept.mjs` | 11 枚の図の定義。`js/sept.js` と式評価スクリプト（図 11 は `cheatsheat/examples/radix.mjs`）を実行して値と表を作り、図の文を `assert` で確かめる |
+| `work/sept.mjs` | 13 枚の図の定義。`js/sept.js` と式評価スクリプト（図 11・12 は `cheatsheat/examples/radix.mjs`、図 13 は `dotnet/RadianN.SeptLogic.csproj` と `package.json` も）を実行して値と表を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sept/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、4 つの頁（値と読み方・論理・含意と先行事例・輪・体の演算と平衡 7 進・応用例）と 11 枚の枠（高さと名前）を書き足す。すでにある枠は、キャンバス上で動かした位置と頁を保つ |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、4 つの頁（値と読み方・論理・含意と先行事例・輪・体の演算と平衡 7 進・応用例）と 13 枚の枠（高さと名前）を書き足す。すでにある枠は、キャンバス上で動かした位置と頁を保つ |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sept.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Sept*.dc.html` をキャンバスの `project/` へ送ります。

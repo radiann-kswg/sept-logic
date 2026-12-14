@@ -1,6 +1,7 @@
-// README の図（11 枚）。node build.mjs sept で書き出す。
+// README の図（13 枚）。node build.mjs sept で書き出す。
 // 図に書く値・表・文は、実装（js/sept.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as S from '../../../js/sept.js';
 import { parse, evaluate } from '../../../skills/sept-logic/scripts/sept-eval.mjs';
 import * as R from '../../../cheatsheat/examples/radix.mjs';
@@ -593,6 +594,114 @@ function appliedFig() {
   });
 }
 
+// ---- 12. 上位桁で割れる範囲（cheatsheat/README.md の「範囲を変えるとき」「十分条件の限界」） ----
+function boundsFig() {
+  const y = Number(R.y);
+  // 下位 k 桁を落とす（scale = 7^k）。商と、下位桁だけから求めた余り
+  const q = (n, x, scale) => Math.floor(n * x / scale);
+  const r = (n, x, scale, d) => Math.floor(((n * x) % scale) * d / scale);
+  const cases = [
+    { key: 'A', name: '主例', set: 'B = 7² = 49、x = 10、n = 0〜48', from: 0, to: 48, x: 10, scale: 49, d: y, what: 'q',
+      say: `e = 5 × 10 − 49 = 1、Ne = 48 < 49。49 入力すべてで商が合う` },
+    { key: 'B', name: '入力の範囲を広げる', set: '同じ B = 49、x = 10 のまま n を 49 以上へ', from: 35, to: 62, x: 10, scale: 49, d: y, what: 'q',
+      say: '' },
+    { key: 'C', name: '落とす桁を 1 桁にする', set: 'B = 7、x = ⌈7 ÷ 5⌉ = 2、n = 0〜27', from: 0, to: 27, x: 2, scale: 7, d: y, what: 'q',
+      say: '' },
+    { key: 'D', name: '十分条件を外しても商は合う', set: '除数 13、B = 7³ = 343、x = 27、n = 0〜48（Ne = 384 > 343）', from: 0, to: 48, x: 27, scale: 343, d: 13, what: 'r',
+      say: '' },
+  ];
+  // 実装（cheatsheat/examples/radix.mjs）と主例が同じであることを確かめる
+  for (let n = 0; n <= 48; n++) {
+    const h = R.high(BigInt(n));
+    assert.deepEqual([Number(h.q), Number(R.direct(BigInt(n)))], [q(n, 10, 49), r(n, 10, 49, y)]);
+  }
+  const bad = c => { const out = []; for (let n = c.from; n <= c.to; n++) { const right = c.what === 'q' ? Math.floor(n / c.d) : n % c.d; const got = c.what === 'q' ? q(n, c.x, c.scale) : r(n, c.x, c.scale, c.d); if (got !== right) out.push({ n, got, right }); } return out; };
+  const A = bad(cases[0]), B = bad(cases[1]), Cc = bad(cases[2]), D = bad(cases[3]);
+  assert.equal(A.length, 0);
+  assert.deepEqual(B[0], { n: 49, got: 10, right: 9 });
+  assert.deepEqual(Cc[0], { n: 4, got: 1, right: 0 });
+  // D: 商はすべて合い、余りだけが破れる
+  for (let n = 0; n <= 48; n++) assert.equal(q(n, 27, 343), Math.floor(n / 13));
+  assert.equal(48 * (27 * 13 - 343), 384);
+  assert.ok(D.length > 0 && D.some(v => v.n === 43 && v.got === 5 && v.right === 4));
+  cases[1].say = `n = 49 で初めて破れる（${B[0].got}、正解 ${B[0].right}）。範囲 ${cases[1].from}〜${cases[1].to} で ${B.length} 個`;
+  cases[2].say = `n = 4 で早くも破れる（${Cc[0].got}、正解 ${Cc[0].right}）。範囲 0〜${cases[2].to} で ${Cc.length} 個`;
+  cases[3].say = `商は 49 入力すべてで合う。下位桁から直接求めた余りは ${D.length} 個で破れる（n = 43 で 5、正解 4）。商から引き戻せば合う`;
+
+  const CELL = 18, GAP = 2;
+  const strip = (c, wrong) => {
+    const bads = new Map(wrong.map(v => [v.n, v]));
+    const cells = [];
+    for (let n = c.from; n <= c.to; n++) {
+      const v = bads.get(n);
+      const right = c.what === 'q' ? Math.floor(n / c.d) : n % c.d;
+      // 合っているマスは商（または余り）ごとに濃淡を交互に。破れたマスは赤地に枠
+      const bg = v ? C[0].bg : (Math.floor(n / c.d) % 2 ? '#e4e7ea' : PANEL);
+      const inner = v ? mono(v.got, 11, C[0].fg, 700) : mono(right, 10, SUB);
+      cells.push(`<span style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: ${CELL}px; height: 26px; border-radius: 4px; background: ${bg}; ${v ? `box-shadow: inset 0 0 0 1.5px ${C[0].fg}` : ''}">${inner}</span>`);
+    }
+    const ticks = [];
+    for (let n = c.from; n <= c.to; n++) ticks.push(`<span style="width: ${CELL}px; text-align: center; font-family: ${MONO}; font-size: 10px; color: ${SUB}">${n % 7 === 0 ? n : ''}</span>`);
+    return `<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; gap: ${GAP}px">${cells.join('')}</div><div style="display: flex; gap: ${GAP}px">${ticks.join('')}</div></div>`;
+  };
+  const rowOf = (c, wrong) => card(col(12,
+    `<div style="display: flex; align-items: baseline; gap: 10px">${mono(c.key, 15, SUB, 600)}${serifH(c.name, 17)}${text(c.set, 13, SUB)}</div>`,
+    strip(c, wrong),
+    `<div style="display: flex; align-items: center; gap: 10px">${wrong.length ? `<span style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: ${C[0].bg}; box-shadow: inset 0 0 0 1.5px ${C[0].fg}"></span>` : `<span style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: #e4e7ea"></span>`}${text(c.say, 14)}</div>`));
+  const key = `<div style="display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center">`
+    + `<span style="display: inline-flex; align-items: center; gap: 8px">${`<span style="width: 18px; height: 18px; border-radius: 4px; background: ${PANEL}"></span><span style="width: 18px; height: 18px; border-radius: 4px; background: #e4e7ea"></span>`}${text('合っている（数は A〜C が商、D が余り。濃淡は正しい商が変わるところ）', 13, SUB)}</span>`
+    + `<span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 4px; background: ${C[0].bg}; box-shadow: inset 0 0 0 1.5px ${C[0].fg}">${mono('1', 11, C[0].fg, 700)}</span>${text('破れた（数は式が出した値）', 13, SUB)}</span>`
+    + `<span style="display: inline-flex; align-items: center; gap: 8px">${text('目盛りは十進の n。7 の倍数ごと', 13, SUB)}</span></div>`;
+  return page({
+    title: '上位桁で割れる範囲　条件を外すとどこで破れるか',
+    sub: '商 = ⌊n × x ÷ B⌋ が ⌊n ÷ 5⌋ と合うのは、入力の範囲と落とす桁数で決まる。マスは n を 1 つずつ並べたもの',
+    body: col(20, ...[[cases[0], A], [cases[1], B], [cases[2], Cc], [cases[3], D]].map(([c, w]) => rowOf(c, w))) + key,
+    foot: '十分条件は Ne < B（N は最大入力、e = xy − B）。A は満たし、B は N を広げて、C は B を小さくして外した。D は外しても商は合うが、下位桁だけから直接求める余りは保証されない例。どれも cheatsheat/examples/radix.mjs と同じ式を全入力で計算して描いた。',
+  });
+}
+
+// ---- 13. 1 つの表を、4 つの入り口で ----
+function packagesFig() {
+  const root = new URL('../../../', import.meta.url);
+  const read = p => readFileSync(new URL(p, root), 'utf8');
+  const vectors = read('tests/vectors.txt').split(/\r?\n/).filter(Boolean).length;
+  assert.equal(vectors, 2484);
+  assert.ok(read('dotnet/RadianN.SeptLogic.csproj').includes('../unity/Runtime/SeptLogic.cs'));
+  assert.ok(read('dotnet/RadianN.SeptLogic.csproj').includes('<TargetFramework>netstandard2.0</TargetFramework>'));
+  assert.equal(JSON.parse(read('package.json')).exports, './js/sept.js');
+  assert.equal(S.not(2), 4);
+  assert.equal(run('not(2)'), 4);
+  const path = s => mono(s, 13, INK, 600);
+  const src = (name, sub) => `<div style="display: flex; flex-direction: column; gap: 4px">${path(name)}${text(sub, 13, SUB)}</div>`;
+  const gate = (name, how, sub) => `<div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 15px">${name}</b>${mono(how, 12, SUB)}${sub ? text(sub, 13, SUB) : ''}</div>`;
+  const ex = s => mono(s, 13, INK);
+  const cellL = (inner, span = 1) => `<div style="grid-row: span ${span}; box-sizing: border-box; padding: 14px 16px; background: ${PANEL}; display: flex; align-items: center">${inner}</div>`;
+  const cellR = inner => `<div style="box-sizing: border-box; padding: 14px 16px; background: #ffffff; box-shadow: inset 0 0 0 1px ${RULE}; display: flex; align-items: center">${inner}</div>`;
+  const headC = s => `<div style="padding: 0 16px 6px; font-size: 13px; color: ${SUB}">${s}</div>`;
+  const table = `<div style="display: grid; grid-template-columns: 300px 330px 1fr; gap: 2px">`
+    + headC('書いてある場所') + headC('入り口') + headC('書き方（どれも 2 の否定 → 4）')
+    + cellL(src('js/sept.js', 'JavaScript の実装。表の正本を作る側'))
+    + cellR(gate('npm（ES モジュール）', '@radiann-kswg/sept-logic')) + cellR(ex('not(2) // 4'))
+    + cellL(src('unity/Runtime/SeptLogic.cs', 'C# の実装。1 つのファイルを 2 つの入り口が共有する'), 2)
+    + cellR(gate('Unity パッケージ', 'git URL ?path=/unity')) + cellR(ex('Sept.BrotherlyLove.Not() // Chastity (4)'))
+    + cellR(gate('.NET（NuGet）', 'RadianN.SeptLogic', '.NET Standard 2.0。csproj が同じ .cs を参照')) + cellR(ex('Sept.BrotherlyLove.Not() // Chastity (4)'))
+    + cellL(src('skills/sept-logic/', 'スキルと式評価 sept-eval.mjs'))
+    + cellR(gate('Claude Code プラグイン', '/plugin install sept-logic@sept-logic')) + cellR(ex('/sept-logic:sept-logic not(2) → 4'))
+    + `</div>`;
+  const check = (n, name, sub) => card(col(8, `<div style="display: flex; align-items: baseline; gap: 10px">${mono(n, 15, SUB, 600)}<b style="font-size: 15px">${name}</b></div>`, text(sub, 13, SUB)));
+  const checks = `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch">`
+    + check('1', 'docs/OPERATIONS.md', 'すべての表の正本。表のマスは js/sept.js の実行結果から組み立てる（operations.mjs）')
+    + check('2', `tests/vectors.txt　${vectors} 件`, 'JavaScript の結果を 1 行 1 件で書き出し、Test-SeptLogic.ps1 が C# の実装で 1 件ずつ確かめる。最後に応用例の C# 版も照合する')
+    + check('3', 'npm test', '法則と表、式評価、README の例、兄弟パッケージとの照合、7 進の応用例')
+    + `</div>`;
+  return page({
+    title: '1 つの表を、4 つの入り口で',
+    sub: '実装は JavaScript と C# の 2 本。C# は Unity と .NET が同じファイルを使う。同じ表を返すことをテストで確かめている',
+    body: table + col(12, serifH('同じ結果であることの確かめ方', 17), checks),
+    foot: 'Unity 版と .NET 版は API が同じ（演算は Sept の拡張メソッド）。Claude Code プラグインは式評価に Node.js 18 以上を使う。入れ方は README の「使い方」。',
+  });
+}
+
 export const figures = {
   SeptNames: { title: 'SeptNames', png: 'names.png', html: namesFig() },
   SeptRing: { title: 'SeptRing', png: 'ring.png', html: ringFig() },
@@ -605,4 +714,6 @@ export const figures = {
   SeptPaley: { title: 'SeptPaley', png: 'paley.png', html: paleyFig() },
   SeptReadings: { title: 'SeptReadings', png: 'readings.png', html: readingsFig() },
   SeptApplied: { title: 'SeptApplied', png: 'applied.png', html: appliedFig() },
+  SeptBounds: { title: 'SeptBounds', png: 'bounds.png', html: boundsFig() },
+  SeptPackages: { title: 'SeptPackages', png: 'packages.png', html: packagesFig() },
 };

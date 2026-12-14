@@ -334,6 +334,8 @@ add(1, 100 % 7);  // 3: 月曜の 100 日後は水曜
 <details>
 <summary><b>使い方</b>　JavaScript／Unity C#／.NET／Claude Code プラグイン</summary>
 
+![1 つの表を 4 つの入り口で使う。js/sept.js は npm、unity/Runtime/SeptLogic.cs は Unity パッケージと .NET（NuGet）が共有し、skills/sept-logic/ は Claude Code プラグイン。下に、同じ結果であることの確かめ方（docs/OPERATIONS.md、tests/vectors.txt 2484 件、npm test）](docs/design/images/packages.png)
+
 #### JavaScript (ES modules)
 
 ```sh
