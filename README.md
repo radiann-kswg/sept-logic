@@ -427,7 +427,7 @@ node --test cheatsheat/tests/radix.test.mjs
 powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
 ```
 
-- 根拠の強さ（実装・報告・案・式・推定）と未確認の点は、[cheatsheat/README.md](cheatsheat/README.md)「7進の先行例と未確認の点」にあります。2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) です。
+- 根拠の強さ（実装・報告・案・式・推定）と未確認の点は、[cheatsheat/README.md](cheatsheat/README.md)「7 進の先行例と未確認の点」にあります。2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) です。
 - 確かめたのは二値 CPU 上の計算だけです。7 値の信号で動く回路の動作と処理速度は確かめていません。
 - JavaScript のテストは `npm test` に、C# のテストは `tests/Test-SeptLogic.ps1` に入っています。上のコマンドは応用例だけを確かめるときに使います。.NET で走らせるときは `dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj` です。
 
