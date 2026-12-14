@@ -6,7 +6,7 @@ argument-hint: "[expression] [name=0..6|false|middle|true|謙遜..勤勉|humilit
 
 # Sept Logic（七値論理）
 
-このプラグインは、0〜6 の 7 つの値の上の論理演算です。同じ 7 つの値を 3 通りに見ます。一列（`0<1<2<3<4<5<6` の上の NOT・AND・OR・NAND・NOR・XOR・含意）、体（mod 7 の足し算・引き算・掛け算・割り算）、輪（1 を足す向きの輪の上の、歩数・勝・負）です。
+このプラグインは、0〜6 の 7 つの値の上の論理演算である。同じ 7 つの値を 3 通りに見る。一列（`0<1<2<3<4<5<6` の上の NOT・AND・OR・NAND・NOR・XOR・含意）、体（mod 7 の足し算・引き算・掛け算・割り算）、輪（1 を足す向きの輪の上の、歩数・勝・負）。
 
 値と一部の関数には七つの美徳（謙遜・寛大・兄弟愛・忍耐・貞潔・節食・勤勉）の名前が付いているが、美徳は値の読み方の一例として説明する。主役は七値論理の値と演算。表の正本はリポジトリの `docs/OPERATIONS.md`。
 
@@ -26,7 +26,7 @@ argument-hint: "[expression] [name=0..6|false|middle|true|謙遜..勤勉|humilit
 
 - 3 は値の並びの真ん中で、否定 `not`（`mirror`）で動かないのは 3 だけ。3 を 0 として数え直すと `x−3` は −3〜+3（平衡 7 進の桁）になり、否定は符号の反転になる。
 - 0・3・6 だけを使うと、trit-logic の `false`・`null`・`true` と同じ表になる（K₃・Ł₃・G₃・RM₃ のどれも）。0・2・4・6 も Łukasiewicz の演算で閉じていて、四値の Łukasiewicz 鎖と同じ形。
-- 美徳の並びは、七つの大罪（高慢・貪欲・嫉妬・憤怒・色欲・暴食・怠惰）に対置される順。0〜6 への割り当ては解釈の一例。
+- 美徳の並びは、七つの大罪（傲慢・強欲・嫉妬・憤怒・色欲・暴食・怠惰）に対置される順。0〜6 への割り当ては解釈の一例。
 
 ## 演算
 
@@ -39,7 +39,7 @@ argument-hint: "[expression] [name=0..6|false|middle|true|謙遜..勤勉|humilit
 | `impliesLukasiewicz` | Łukasiewicz（Ł₇） | `min(6, 6 − a + b)`。`a ≤ b` なら 6 |
 | `andLukasiewicz` `orLukasiewicz` | Ł₇ の強い連言・選言 | `max(0, a + b − 6)`・`min(6, a + b)` |
 | `impliesGodel` | Gödel（G₇） | `a ≤ b` なら 6、そうでなければ `b` |
-| `impliesSugihara` | 7 要素の Sugihara 鎖（RM₇） | `a ≤ b` なら `or(not(a), b)`、そうでなければ `and(not(a), b)`。指定値は 3 以上 |
+| `impliesSugihara` | 7 要素の Sugihara 鎖（RM₇） | `a ≤ b` なら `or(not(a), b)`、そうでなければ `and(not(a), b)`。指定値（真として扱う値）は 3 以上 |
 | `median` | 3 入力 | 3 つの値の真ん中 |
 | `add` `negate` `subtract` | 体 | `a + b`・`−x`・`a − b`（mod 7） |
 | `multiply` `inverse` `divide` | 体 | `a·b`・`x⁻¹`（1→1、2→4、3→5、4→2、5→3、6→6）・`a·b⁻¹`。0 の逆数と 0 での割り算は無い |
