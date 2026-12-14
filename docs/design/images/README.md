@@ -6,7 +6,7 @@
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sept.js` と `skills/sept-logic/scripts/sept-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 3 つに勝ち、3 つに負ける」「どの 2 つの値にも、共通して勝つ相手と負ける相手がちょうど 1 つずつある」「0・3・6 だけを使うと三値論理と同じ表になる」「五値の総当たりでは、この形は作れない」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
-図 1・2 は README の冒頭に、図 3〜11 は README の「詳しく」の章の中に、図 13 は「使い方」に置いています。図 12 は `cheatsheat/README.md` に、図 11 はそこにも置いています。図 3〜10 は `docs/OPERATIONS.md` の該当する節にも置いています。
+図 1・2 は README の冒頭に、図 3〜11 と図 14〜16 は README の「詳しく」の章の中に、図 13 は「使い方」に置いています。図 12 は `cheatsheat/README.md` に、図 11 はそこにも置いています。図 3〜10 と図 15 は `docs/OPERATIONS.md` の該当する節にも置いています。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
@@ -23,24 +23,27 @@
 | 11 | `applied.png` | SeptApplied | 7 進の応用例。48 × 13（7 進）の積を上位 2 桁と下位 2 桁に切って商と余りを読む手順と条件、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例、根拠の強さ（案・式・報告・推定） | `README.md`「応用例（7 進の位取り）」、`cheatsheat/README.md`、`cheatsheat/examples/radix.mjs` |
 | 12 | `bounds.png` | SeptBounds | 上位桁で割れる範囲。主例（B = 49、x = 10、n = 0〜48）と、入力を広げる・落とす桁を 1 桁にする・十分条件を外す（除数 13）の 3 通りで、どの n から破れるか。D は商が合っても直接求めた余りが破れる例 | `cheatsheat/README.md`「1.」の「範囲を変えるとき」「十分条件の限界」、`cheatsheat/examples/radix.mjs` |
 | 13 | `packages.png` | SeptPackages | 4 つの入り口（npm・Unity パッケージ・.NET・Claude Code プラグイン）と、どれも 2 の否定が 4 になる書き方。同じ結果であることの確かめ方 3 つ | `README.md`「使い方」、`dotnet/RadianN.SeptLogic.csproj`、`package.json` |
+| 14 | `eval.png` | SeptEval | 式評価の読み方。`節食 + 貞潔 * 3` の木（`*` が先）、同じ演算の 3 通りの書き方と日本語名、変数が残ると総当たりの表（変数 1〜3 つで 7・49・343 行、4 つ以上はエラー）、範囲外の値と 0 での割り算の扱い | `README.md`「値の名前と予約語」、`skills/sept-logic/scripts/sept-eval.mjs` |
+| 15 | `map.png` | SeptMap | 演算の地図。28 の演算を一列・体・輪の 3 つの見方に分け、どの演算から組み立てるかを示す。見方をつなぐ式 3 つ | `README.md`「演算の一覧」、`docs/OPERATIONS.md`「3 つの見方」 |
+| 16 | `workflow.png` | SeptWorkflow | 変えたら、作り直して確かめる。変えるファイル・作り直すコマンド・できるものの 4 行と、最後に通す `npm test` と `Test-SeptLogic.ps1` | `README.md`「テストと図」、`package.json`、`tests/Test-SeptLogic.ps1` |
 
-書き出し: 2026-12-07（図 11〜13 は 2026-12-14）。v0.1.0 に対応。
+書き出し: 2026-12-07（図 11〜16 は 2026-12-14）。v0.1.0 に対応。
 
 ## 図の直し方
 
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs sept           # 13 枚すべて
+node docs/design/work/build.mjs sept           # 16 枚すべて
 node docs/design/work/build.mjs sept SeptRing  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/sept.mjs` | 13 枚の図の定義。`js/sept.js` と式評価スクリプト（図 11・12 は `cheatsheat/examples/radix.mjs`、図 13 は `dotnet/RadianN.SeptLogic.csproj` と `package.json` も）を実行して値と表を作り、図の文を `assert` で確かめる |
+| `work/sept.mjs` | 16 枚の図の定義。`js/sept.js` と式評価スクリプト（図 11・12 は `cheatsheat/examples/radix.mjs`、図 13 は `dotnet/RadianN.SeptLogic.csproj` と `package.json`、図 14 は式評価スクリプトの終了コード、図 16 は `package.json` と各スクリプトも）を実行して値と表を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sept/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、4 つの頁（値と読み方・論理・含意と先行事例・輪・体の演算と平衡 7 進・応用例）と 13 枚の枠（高さと名前）を書き足す。すでにある枠は、キャンバス上で動かした位置と頁を保つ |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、4 つの頁（値と読み方・論理・含意と先行事例・輪・体の演算と平衡 7 進・応用例）と 16 枚の枠（高さと名前）を書き足す。すでにある枠は、キャンバス上で動かした位置と頁を保つ |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sept.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 | `work/pdf.mjs` | README・`cheatsheat/README.md`・`docs/OPERATIONS.md`・この一覧・`dotnet/README.md`・`skills/sept-logic/SKILL.md` を、図と同じ書体と色で A4 の PDF にする。pandoc で HTML にして、畳んだ章を開き、Chrome で印刷する。出力は `work/out/pdf/`（Git には入れない）。pandoc と Chrome の場所は環境変数 `PANDOC`・`CHROME` で変えられる |
 

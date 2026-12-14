@@ -1,9 +1,11 @@
-// README の図（13 枚）。node build.mjs sept で書き出す。
+// README の図（16 枚）。node build.mjs sept で書き出す。
 // 図に書く値・表・文は、実装（js/sept.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as S from '../../../js/sept.js';
-import { parse, evaluate } from '../../../skills/sept-logic/scripts/sept-eval.mjs';
+import { parse, evaluate, valueTable } from '../../../skills/sept-logic/scripts/sept-eval.mjs';
 import * as R from '../../../cheatsheat/examples/radix.mjs';
 import { MONO, SERIF, INK, SUB, PANEL, RULE, h2, serifH, note, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
 
@@ -702,6 +704,213 @@ function packagesFig() {
   });
 }
 
+// ---- 14. 式評価の読み方（README「値の名前と予約語」） ----
+const EVAL_CLI = fileURLToPath(new URL('../../../skills/sept-logic/scripts/sept-eval.mjs', import.meta.url));
+const evalCli = (...args) => spawnSync(process.execPath, [EVAL_CLI, ...args], { encoding: 'utf8' });
+// 日本語名。[見方, [[日本語名, 関数, 例の引数]]]
+const JA = [
+  ['一列', [['否定', 'not', [2]], ['論理積', 'and', [2, 5]], ['論理和', 'or', [2, 5]], ['含意', 'implies', [5, 2]], ['中央値', 'median', [1, 5, 3]], ['小', 'min', [2, 5]], ['大', 'max', [2, 5]], ['鏡映', 'mirror', [2]]]],
+  ['体', [['和', 'add', [4, 5]], ['差', 'subtract', [2, 5]], ['積', 'multiply', [4, 5]], ['商', 'divide', [4, 5]], ['反数', 'negate', [2]], ['逆数', 'inverse', [3]]]],
+  ['輪', [['関係', 'relation', [0, 4]], ['勝', 'prevail', [0, 4]], ['負', 'succumb', [0, 4]]]],
+];
+// 見方ごとの色（図 15 と共通）
+const VIEW = { 一列: '#1e4f8f', 体: '#2f7d5a', 輪: '#8a2470' };
+const pill = (s, tone) => `<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; background: ${tone.bg}; color: ${tone.fg}; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap">${s}</span>`;
+// 横向きの 1 行の値の表（上の行が入力、下の行が結果）
+const strip = (name, head, f, w = 112) => grid(`${w}px repeat(7, 44px)`,
+  cell(mono(head, 14, SUB), PANEL, 34) + V.map(v => cell(hchip(v), '#ffffff', 34, INSET)).join('')
+  + cell(mono(name, 14, INK, 600), PANEL, 40) + V.map(v => vcell(f(v))).join(''), 10);
+
+function evalFig() {
+  // 結び付きの強さ: * が + より先
+  assert.equal(run('節食 + 貞潔 * 3'), 3);
+  assert.equal(run('貞潔 * 3'), 5);
+  assert.equal(run('(節食 + 貞潔) * 3'), 6);
+  assert.equal(4 * 3 % 7, 5); assert.equal((5 + 5) % 7, 3);
+  const N = [['+', 3, [210, 46]], ['節食', 5, [100, 138]], ['*', 5, [320, 138]], ['貞潔', 4, [255, 230]], ['3', 3, [385, 230]]];
+  const E = [[1, 0], [2, 0], [3, 2], [4, 2]];
+  const tree = svg(420, 262, '式 節食 + 貞潔 * 3 の木。* の方が先に計算されて 5、それに節食 5 を足して 3',
+    E.map(([c, p]) => link(N[c][2], N[p][2], 19, { color: SUB, width: 1.5 })).join('')
+    + N.map(([tok, v, [x, y]]) => mini(v, [x, y], 16) + label(tok, x - 26, y + 6, { anchor: 'end', fs: 17, color: INK, mono: true, weight: 600 })).join(''));
+  const step = (s, v) => `<div style="display: flex; align-items: center; gap: 10px">${mono(s, 14)}${text('→', 14, SUB)}${hchip(v)}</div>`;
+  const left = card(col(14, serifH('結び付きの強さ', 17), text('<code>*</code> は <code>+</code>・<code>-</code> より先に計算する。矢印は値が上がっていく向き', 13, SUB), tree,
+    col(6, step('貞潔 * 3 = 4·3 = 12 を 7 で割った余り', 5), step('節食 + 5 = 5 + 5 = 10 を 7 で割った余り', 3), step('(節食 + 貞潔) * 3　かっこで順番を変えると', 6))), 460);
+
+  // 日本語名
+  for (const [, xs] of JA) for (const [ja, en, args] of xs) {
+    assert.equal(run(`${ja}(${args.join(', ')})`), S[en](...args));
+    assert.equal(run(`${en}(${args.join(', ')})`), S[en](...args));
+  }
+  for (const s of ['prevail(humility, chastity)', 'prevail(0, 4)', '勝(謙遜, 貞潔)']) assert.equal(run(s), 0);
+  const same = `<div style="display: flex; flex-direction: column; gap: 6px">${['prevail(humility, chastity)', 'prevail(0, 4)', '勝(謙遜, 貞潔)'].map(s => `<div style="display: flex; align-items: center; gap: 10px">${mono(s, 14)}${text('→', 14, SUB)}${hchip(0)}</div>`).join('')}</div>`;
+  const group = ([view, xs]) => `<div style="display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: start">`
+    + `<b style="font-size: 14px; line-height: 28px; color: ${VIEW[view]}">${view}</b>`
+    + `<div style="display: flex; flex-wrap: wrap; gap: 6px">${xs.map(([ja, en]) => `<span style="display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 9px; border-radius: 8px; background: #ffffff; box-shadow: inset 0 0 0 1px ${RULE}"><span style="font-size: 14px; line-height: 22px; color: ${VIEW[view]}; font-weight: 600">${ja}</span>${mono(en, 13, SUB)}</span>`).join('')}</div></div>`;
+  const right = card(col(14, serifH('同じ演算を 3 通りに書ける', 17), text('値は数・英語の名前・日本語の名前、演算は英語の関数名と日本語名のどれでもよい', 13, SUB), same,
+    serifH('日本語名', 15), col(8, ...JA.map(group))), 500);
+
+  // 変数が残ると総当たりの表になる
+  const t1 = valueTable('inverse(a)');
+  assert.deepEqual(t1.variables, ['a']);
+  assert.deepEqual(t1.rows.map(r => r.result), V.map(v => (v === 0 ? null : S.inverse(v))));
+  const rowsOf = n => valueTable(['a', 'b', 'c'].slice(0, n).join(' + ')).rows.length;
+  assert.deepEqual([1, 2, 3].map(rowsOf), [7, 49, 343]);
+  assert.throws(() => valueTable('a + b + c + d'), /Too many unassigned variables \(4 > 3\)/);
+  const assigned = valueTable('prevail(a, 貞潔)', { a: 0 });
+  assert.deepEqual(assigned.variables, []); assert.equal(assigned.rows[0].result, 0);
+  assert.equal(evalCli('prevail(a, 貞潔)', 'a=謙遜').stdout.trim(), '0');
+  const count = (n, rows, err = false) => `<div style="display: flex; align-items: center; gap: 10px">${mono(`変数 ${n}`, 14, INK, 600)}${text('→', 14, SUB)}${err ? pill('エラー（終了コード 2）', TONE[-1]) : pill(`${rows} 行の表`, TONE[1])}</div>`;
+  const vars = card(col(14, serifH('値の決まっていない変数は、総当たりの表になる', 17),
+    `<div style="display: flex; gap: 40px; align-items: flex-start">`
+    + col(10, mono('sept-eval "inverse(a)"', 14), strip('inverse(a)', 'a', v => t1.rows[v].result), text('0 の逆数は無いので、そのマスは —', 13, SUB))
+    + col(8, count(1, 7), count(2, 49), count(3, 343), count('4 つ以上', 0, true),
+      `<div style="height: 8px"></div>`, text('名前=値 で代入すると、1 つの値になる', 13, SUB), `<div style="display: flex; align-items: center; gap: 10px">${mono('sept-eval "prevail(a, 貞潔)" a=謙遜', 14)}${text('→', 14, SUB)}${hchip(0)}</div>`)
+    + `</div>`));
+
+  // 値が無いとき
+  const out = evalCli('not(7)');
+  assert.equal(out.status, 2); assert.match(out.stderr, /"7" is not a value from 0 to 6/);
+  const div0 = evalCli('divide(3, 0)');
+  assert.equal(div0.status, 2); assert.match(div0.stderr, /divides by 0 and has no value/);
+  const table = evalCli('divide(3, a)');
+  assert.equal(table.status, 0); assert.match(table.stdout, /\| 0 \| — \|/);
+  assert.throws(() => S.not(7), RangeError); assert.throws(() => S.divide(3, 0), RangeError);
+  const cs = readFileSync(new URL('../../../unity/Runtime/SeptLogic.cs', import.meta.url), 'utf8');
+  assert.ok(cs.includes('ArgumentOutOfRangeException') && cs.includes('DivideByZeroException'));
+  const NEUTRAL = TONE[0];
+  const when = (title, src, result, js, extra = '') => card(col(10, `<b style="font-size: 15px">${title}</b>`,
+    `<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">${mono(src, 14)}${text('→', 14, SUB)}${result}</div>`, extra, text(js, 13, SUB)));
+  const cases = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch">`
+    + `<div style="display: flex; flex-direction: column; gap: 20px">`
+    + when('0〜6 でない値', 'not(7)', pill('エラー（終了コード 2）', TONE[-1]), 'JavaScript は RangeError、C# は ArgumentOutOfRangeException')
+    + when('値の決まった式で 0 で割る', 'divide(3, 0)', pill('エラー（終了コード 2）', TONE[-1]), 'JavaScript は RangeError、C# は DivideByZeroException')
+    + `</div>`
+    + when('表の中で 0 で割る', 'divide(3, a)', pill('表は出る（終了コード 0）', NEUTRAL), '値の無いマスだけ —。ほかのマスは計算する', strip('divide(3, a)', 'a', v => (v === 0 ? null : S.divide(3, v)), 100))
+    + `</div>`;
+
+  return page({
+    title: '式評価の読み方',
+    sub: 'sept-eval（Claude Code プラグインの式評価）は、記号・英語・日本語の名前を混ぜて書ける。変数が残ると表を出す',
+    body: `<div style="display: flex; gap: 40px; align-items: stretch">${left}${right}</div>` + vars + col(12, serifH('値が無いとき', 17), cases),
+    foot: '大文字と小文字は区別しない。値の名前（謙遜・true など）は変数に使えないので、変数は a・b・c などにする。JavaScript と C# の関数は、範囲の外の値と 0 での割り算を例外にする。',
+  });
+}
+
+// ---- 15. 演算の地図（README「演算の一覧」、OPERATIONS「3 つの見方」） ----
+function mapFig() {
+  const pairs = V.flatMap(a => V.map(b => [a, b]));
+  for (const [a, b] of pairs) {
+    assert.equal(S.and(a, b), S.min(a, b)); assert.equal(S.or(a, b), S.max(a, b));
+    assert.equal(S.nand(a, b), S.not(S.and(a, b))); assert.equal(S.nor(a, b), S.not(S.or(a, b)));
+    assert.equal(S.xor(a, b), S.and(S.or(a, b), S.nand(a, b))); assert.equal(S.xnor(a, b), S.not(S.xor(a, b)));
+    assert.equal(S.implies(a, b), S.or(S.not(a), b));
+    assert.equal(S.impliesSugihara(a, b), a <= b ? S.or(S.not(a), b) : S.and(S.not(a), b));
+    assert.equal(S.impliesLukasiewicz(a, b), Math.min(6, 6 - a + b));
+    assert.equal(S.andLukasiewicz(a, b), Math.max(0, a + b - 6)); assert.equal(S.orLukasiewicz(a, b), Math.min(6, a + b));
+    assert.equal(S.impliesGodel(a, b), a <= b ? 6 : b);
+    assert.equal(S.subtract(a, b), S.add(a, S.negate(b)));
+    if (b !== 0) assert.equal(S.divide(a, b), S.multiply(a, S.inverse(b)));
+    assert.equal(S.relation(a, b), S.subtract(b, a));
+    const winner = a === b ? a : [1, 2, 4].includes(S.relation(a, b)) ? a : b;
+    assert.equal(S.prevail(a, b), winner); assert.equal(S.succumb(a, b), a === b ? a : a + b - winner);
+    for (const c of V) assert.equal(S.median(a, b, c), S.max(S.min(a, b), S.min(S.max(a, b), c)));
+  }
+  for (const x of V) {
+    assert.equal(S.mirror(x), S.not(x)); assert.equal(S.not(x), S.subtract(6, x));
+    assert.equal(S.toBalanced(x), x - 3); assert.equal(S.fromBalanced(x - 3), x);
+    assert.equal(S.toBalanced(S.not(x)) + S.toBalanced(x), 0);
+    if (x !== 0) assert.equal(S.multiply(x, S.inverse(x)), 1);
+  }
+  assert.deepEqual(wins(0), [1, 2, 4]);
+  assert.equal(Object.values(S).filter(f => typeof f === 'function').length, 28);
+
+  // 式の中の関数名に、その関数の見方の色を付ける
+  const OWNER = {};
+  for (const [view, names] of Object.entries({ 一列: ['not', 'and', 'or', 'nand', 'xor', 'min', 'max'], 体: ['add', 'negate', 'multiply', 'inverse', 'subtract', 'fromBalanced', 'toBalanced'], 輪: ['relation'] })) for (const n of names) OWNER[n] = view;
+  const fx = s => `<span style="font-family: ${MONO}; font-size: 13px; line-height: 20px; color: ${SUB}">${s.replace(/\b([a-zA-Z]+)(?=\()/g, (m, n) => (OWNER[n] ? `<span style="color: ${VIEW[OWNER[n]]}; font-weight: 600">${n}</span>` : n))}</span>`;
+  const base = (view, name, sub) => `<div style="flex: 1; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; background: #ffffff; box-shadow: inset 0 0 0 1.5px ${VIEW[view]}; display: flex; flex-direction: column; align-items: center; gap: 2px">${mono(name, 15, VIEW[view], 700)}${sub.includes('(') ? fx(sub) : text(sub, 12, SUB)}</div>`;
+  const item = (name, formula) => `<div style="display: grid; grid-template-columns: 156px 1fr; column-gap: 8px; align-items: baseline; padding: 7px 12px; border-radius: 8px; background: #ffffff">${mono(name, 14, INK, 600)}${fx(formula)}</div>`;
+  const down = svg(24, 26, '', arrow(12, 2, 12, 24, { color: SUB, width: 1.5 }));
+  const sub = s => `<div style="font-size: 13px; line-height: 20px; color: ${SUB}">${s}</div>`;
+  const column = (view, title, note, bases, groups) => `<div style="box-sizing: border-box; padding: 20px; border-radius: 14px; background: ${PANEL}; border-top: 4px solid ${VIEW[view]}; display: flex; flex-direction: column; gap: 10px">`
+    + `<div>${serifH(title, 18)}${sub(note)}</div>`
+    + `<div style="display: flex; gap: 8px">${bases.map(([n, s]) => base(view, n, s)).join('')}</div>`
+    + `<div style="display: flex; justify-content: center">${down}</div>`
+    + groups.map(([head, items]) => col(6, head ? sub(head) : '', ...items.map(([n, f]) => item(n, f)))).join('<div style="height: 6px"></div>')
+    + `</div>`;
+  const ring = (() => {
+    const P = ngon(7, 86, 86, 66);
+    return svg(172, 172, '0 から見て 1・2・4 歩先に勝つ', [1, 2, 4].map(b => link(P[0], P[b], 16, { color: VIEW.輪, width: 1.8 })).join('') + V.map(v => mini(v, P[v], 14)).join(''));
+  })();
+  const cols = `<div style="display: grid; grid-template-columns: 480px 1fr; gap: 20px; align-items: start">`
+    + column('一列', '一列の論理', '0 < 1 < … < 6 と並べる', [['not', '6 − x'], ['and', '小さい方'], ['or', '大きい方']], [
+      ['', [['nand', 'not(and(a, b))'], ['nor', 'not(or(a, b))'], ['xor', 'and(or(a, b), nand(a, b))'], ['xnor', 'not(xor(a, b))'], ['implies', 'or(not(a), b)'], ['impliesSugihara', 'a ≤ b なら or(not(a), b)、でなければ and(not(a), b)'], ['median', 'max(min(a, b), min(max(a, b), c))']]],
+      ['整数の和・差を 0〜6 に切る（7 で割らない）', [['impliesLukasiewicz', 'min(6, 6 − a + b)'], ['andLukasiewicz', 'max(0, a + b − 6)'], ['orLukasiewicz', 'min(6, a + b)'], ['impliesGodel', 'a ≤ b なら 6、でなければ b']]],
+    ])
+    + `<div style="display: flex; flex-direction: column; gap: 20px">`
+    + column('体', '体の演算', '7 で割った余りで計算する', [['add', 'a + b'], ['negate', '−x'], ['multiply', 'a · b'], ['inverse', 'x⁻¹']], [
+      ['', [['subtract', 'add(a, negate(b))'], ['divide', 'multiply(a, inverse(b))']]],
+      ['平衡 7 進の桁（−3〜3）との変換', [['fromBalanced', 'd + 3'], ['toBalanced', 'x − 3']]],
+    ])
+    + column('輪', '輪の演算', '何歩先にあるかで決める', [['relation', 'subtract(b, a)']], [
+      ['', [['prevail', '1・2・4 歩先なら a、3・5・6 歩先なら b'], ['succumb', '勝で選ばれなかった方']]],
+    ]).replace(/<\/div>$/, `<div style="display: flex; align-items: center; gap: 14px; padding-top: 6px">${ring}${sub('0 は 1・2・4 に勝ち、3・5・6 に負ける。どの値も 3 勝 3 敗')}</div></div>`)
+    + `</div></div>`;
+  const bridge = (from, to, formula, sub2) => card(col(8, `<div style="display: flex; align-items: center; gap: 8px"><b style="font-size: 14px; color: ${VIEW[from]}">${from}</b>${text('⇄', 14, SUB)}<b style="font-size: 14px; color: ${VIEW[to]}">${to}</b></div>`, fx(formula), text(sub2, 13, SUB)));
+  const bridges = `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch">`
+    + bridge('一列', '体', 'not(x) = subtract(6, x)', '否定は 6 からの引き算。真ん中の 3 だけが動かない')
+    + bridge('体', '輪', 'relation(a, b) = subtract(b, a)', '勝ち負けは、引き算で出した歩数で決まる')
+    + bridge('一列', '体', 'toBalanced(not(x)) = −toBalanced(x)', '平衡 7 進の桁にすると、否定は符号の反転')
+    + `</div>`;
+  return page({
+    title: '演算の地図',
+    sub: '28 の演算を 3 つの見方に分け、どの演算をもとに組み立てるかを示す。色の付いた関数名は、その見方の演算',
+    body: cols + col(12, serifH('見方をつなぐ式', 17), bridges),
+    foot: '式は、7 つの値（2 入力は 49 通り、median は 343 通り）すべてで js/sept.js と一致することを確かめている。mirror は not、min は and、max は or の別名。表は docs/OPERATIONS.md。',
+  });
+}
+
+// ---- 16. 変えたら、作り直して確かめる（README「テストと図」） ----
+function workflowFig() {
+  const root = new URL('../../../', import.meta.url);
+  const read = p => readFileSync(new URL(p, root), 'utf8');
+  const has = p => existsSync(new URL(p, root));
+  for (const p of ['tests/vectors.mjs', 'docs/design/work/operations.mjs', 'docs/design/work/build.mjs', 'docs/design/work/pdf.mjs', 'tests/Test-SeptLogic.ps1', 'cheatsheat/tests/Test-SeptRadix.ps1']) assert.ok(has(p), p);
+  assert.equal(read('tests/vectors.txt').split(/\r?\n/).filter(Boolean).length, 2484);
+  const testFiles = JSON.parse(read('package.json')).scripts.test.split(' ').filter(s => /\.m?js$/.test(s));
+  assert.equal(testFiles.length, 6);
+  const docs = ['README.md', 'cheatsheat/README.md', 'docs/OPERATIONS.md', 'docs/design/images/README.md', 'dotnet/README.md', 'skills/sept-logic/SKILL.md'];
+  for (const d of docs) assert.ok(read('docs/design/work/pdf.mjs').includes(`'${d}'`), d);
+  assert.ok(read('tests/Test-SeptLogic.ps1').includes('Test-SeptRadix.ps1'));
+  assert.ok(read('tests/readme.test.js').includes('## 一覧'));
+
+  const src = (path, sub) => `<div style="box-sizing: border-box; height: 100%; padding: 12px 14px; border-radius: 10px; background: ${PANEL}; display: flex; flex-direction: column; justify-content: center; gap: 4px">${mono(path, 13, INK, 600)}${text(sub, 12, SUB)}</div>`;
+  const cmd = s => `<div style="box-sizing: border-box; height: 100%; padding: 12px 14px; border-radius: 10px; background: #ffffff; box-shadow: inset 0 0 0 1px ${RULE}; display: flex; align-items: center">${mono(s, 13)}</div>`;
+  const res = (path, sub) => `<div style="box-sizing: border-box; height: 100%; padding: 12px 14px; border-radius: 10px; background: #ffffff; box-shadow: inset 0 0 0 1.5px ${INK}; display: flex; flex-direction: column; justify-content: center; gap: 4px">${mono(path, 13, INK, 600)}${text(sub, 12, SUB)}</div>`;
+  const to = `<div style="display: flex; align-items: center; justify-content: center">${svg(28, 16, '', arrow(2, 8, 26, 8, { color: SUB, width: 1.5 }))}</div>`;
+  const head = s => `<div style="font-size: 13px; color: ${SUB}; padding: 0 2px 2px">${s}</div>`;
+  const ROWS = [
+    [src('js/sept.js', '演算の実装。表の正本を作る側'), cmd('node tests/vectors.mjs'), res('tests/vectors.txt　2484 行', 'Test-SeptLogic.ps1 が C# で 1 行ずつ確かめる')],
+    [src('js/sept.js と<br>operations.template.md', '仕様書の文と、表の置き場所'), cmd('node docs/design/work/operations.mjs'), res('docs/OPERATIONS.md', 'README の「演算の一覧」と同じかを npm test が確かめる')],
+    [src('docs/design/work/sept.mjs', '図の定義。値は実装を実行して作り、文は assert で確かめる'), cmd('node docs/design/work/build.mjs sept'), res('docs/design/images/*.png　16 枚', 'キャンバス用の canvas/*.dc.html も書く')],
+    [src('README.md など 6 本', '応用例・仕様書・図の一覧・.NET・スキル'), cmd('node docs/design/work/pdf.mjs'), res('docs/design/work/out/pdf/　PDF 6 本', 'Git には入れない（pandoc と Chrome を使う）')],
+  ];
+  const flow = `<div style="display: grid; grid-template-columns: 270px 32px 330px 32px 1fr; row-gap: 12px; align-items: stretch">`
+    + head('変えたもの') + '<div></div>' + head('作り直すコマンド') + '<div></div>' + head('できるもの')
+    + ROWS.map(([a, b, c]) => a + to + b + to + c).join('') + `</div>`;
+  const check = (c, sub) => card(col(8, mono(c, 14, INK, 600), text(sub, 13, SUB)));
+  const checks = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch">`
+    + check('npm test', `${testFiles.length} つのテストファイル: 法則と表、tests/vectors.txt、兄弟パッケージとの照合、式評価、README の例と一覧、7 進の応用例`)
+    + check('powershell -NoProfile -File tests/Test-SeptLogic.ps1', 'C# の実装で 2484 件。続けて応用例の C# 版（cheatsheat/tests/Test-SeptRadix.ps1）を別のプロセスで走らせる')
+    + `</div>`;
+  return page({
+    title: '変えたら、作り直して確かめる',
+    sub: '書き出すものはどれもスクリプトが作る。手で直すのは左の列だけ',
+    body: flow + col(12, serifH('最後に通す 2 つ', 17), checks),
+    foot: 'C# の実装（unity/Runtime/SeptLogic.cs）だけを変えたときは .ps1 だけでよい。兄弟パッケージとの照合は、サブモジュール（git submodule update --init）が無ければ省く。',
+  });
+}
+
 export const figures = {
   SeptNames: { title: 'SeptNames', png: 'names.png', html: namesFig() },
   SeptRing: { title: 'SeptRing', png: 'ring.png', html: ringFig() },
@@ -716,4 +925,8 @@ export const figures = {
   SeptApplied: { title: 'SeptApplied', png: 'applied.png', html: appliedFig() },
   SeptBounds: { title: 'SeptBounds', png: 'bounds.png', html: boundsFig() },
   SeptPackages: { title: 'SeptPackages', png: 'packages.png', html: packagesFig() },
+  SeptEval: { title: 'SeptEval', png: 'eval.png', html: evalFig() },
+  SeptMap: { title: 'SeptMap', png: 'map.png', html: mapFig() },
+  SeptWorkflow: { title: 'SeptWorkflow', png: 'workflow.png', html: workflowFig() },
 };
+assert.equal(Object.keys(figures).length, 16);
