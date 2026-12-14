@@ -20,8 +20,8 @@ const pages = [
     SeptChain: '一列の論理', SeptSystems: '含意と、ほかの体系の演算', SeptPrior: '先行する論理との対応', SeptMap: '演算の地図' } },
   { id: 'sept-ring', name: 'sept-logic：輪・体の演算と平衡 7 進', boards: {
     SeptRing: '輪の演算', SeptField: '体の演算', SeptBalanced: '平衡 7 進の桁との対応' } },
-  { id: 'sept-applied', name: 'sept-logic：応用例（7 進の位取り）', boards: {
-    SeptApplied: '7 進の応用例　位取りで使う 6 系統', SeptBounds: '上位桁で割れる範囲' } },
+  { id: 'sept-applied', name: 'sept-logic：応用例（7 進の桁）', boards: {
+    SeptApplied: '7 進の応用例　桁を並べて使う 6 系統', SeptBounds: '上位桁で割れる範囲' } },
 ];
 const W = 1128, GAP_X = 80;
 index.pages ??= [];
