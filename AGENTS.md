@@ -46,6 +46,7 @@ powershell -NoProfile -File tests/Test-SeptLogic.ps1
 - `npm test` は `tests/sept.test.js`（法則と表の確かめ）、`tests/vectors.test.js`（`tests/vectors.txt` が実装と合っているか）、`tests/siblings.test.js`（サブモジュールがあるときだけ、balanced-radix・trit-logic との照合）、`tests/sept-eval.test.js`（式評価スクリプト）、`tests/readme.test.js`（README の例とリンク）、`cheatsheat/tests/radix.test.mjs`（7 進の応用例の全数照合と、`cheatsheat/README.md` の表・件数・リンク）を走らせる。
 - `tests/vectors.txt` は、JavaScript の実装の結果を 1 行 1 件で書き出したもの。`.ps1` はこれを C# の実装で 1 件ずつ確かめる。JavaScript の実装を変えたら `node tests/vectors.mjs` で書き出し直す。
 - サブモジュールを取っていないと、兄弟との照合は「省いた」と結果に出る。取るときは `git submodule update --init`。
+- `tests/Test-SeptLogic.ps1` は最後に `cheatsheat/tests/Test-SeptRadix.ps1` を子プロセスで呼ぶ（本体の .cs を同じセッションで 2 回 Add-Type できないため）。これは応用例の C# 版 `cheatsheat/csharp/SeptRadix.cs` を、JavaScript のテストのうち README の照合を除く 12 項目で全数照合する。同じテストは `dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj`（net8.0、RollForward Major）でも走る。C# 版はパッケージに入れないデモで、C# 5 で書き、`using` は名前空間の中に置く。`radix.mjs` を変えたら C# 版も合わせる。
 - `.ps1` は UTF-8（BOM 付き）で保存する。Windows PowerShell 5.1 は BOM の無い UTF-8 を別の文字コードとして読む。
 
 ## README の構成

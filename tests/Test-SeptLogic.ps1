@@ -57,3 +57,8 @@ namespace RadianN.Logic
 $lines = [System.IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'vectors.txt'))
 $count = [RadianN.Logic.SeptLogicTests]::Run($lines)
 Write-Output "Passed all $count sept cases."
+
+# The C# version of the cheatsheat examples runs in a child process,
+# because the body .cs cannot be added twice with Add-Type in one session.
+& powershell -NoProfile -File (Join-Path $PSScriptRoot '../cheatsheat/tests/Test-SeptRadix.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'cheatsheat/tests/Test-SeptRadix.ps1 failed' }

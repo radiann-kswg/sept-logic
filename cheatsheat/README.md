@@ -13,6 +13,17 @@ node --test cheatsheat/tests/radix.test.mjs
 
 [デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。テストはリポジトリ直下の `npm test` にも入っている。値は BigInt、添字と桁数は小さい整数。すべて二値 CPU 上で行う本調査のデモで、物理的な7値信号の実験や速度測定は含まない。
 
+### C# 版
+
+同じ計算を [C# 版](csharp/SeptRadix.cs)（`namespace RadianN.Cheatsheat`、値は `BigInteger`、位置と長さは `int`）にも置いた。JavaScript の関数を頭文字だけ大文字にして 1 対 1 で写し、Unity・.NET Standard 2.0・Windows PowerShell 5.1 の Add-Type で通るよう C# 5 の範囲で書いている。範囲外の値は `ArgumentOutOfRangeException`、null は `ArgumentNullException`、長さの違いは `ArgumentException`。JavaScript で確かめる「BigInt 以外」「疎配列」は C# では型で起きない。
+
+```sh
+powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
+dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
+```
+
+[C# のテスト](tests/SeptRadixTests.cs)は JavaScript のテスト 13 項目のうち README の照合を除く 12 項目を、同じ全数で照合し、`tests/Test-SeptLogic.ps1` の最後からも子プロセスで呼ばれる。デモなので、パッケージ（`unity/`・`dotnet/`）には入れていない。
+
 ## 1. 5（7進）で割る商を、積の左 2 桁から読む
 
 式の定数は十進。符号なし 2 桁、`n = 0…48`、`y = 5`。各桁は 0〜6。平衡桁や 1-of-7 符号への変換は行わない。

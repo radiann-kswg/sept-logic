@@ -402,7 +402,7 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 
 ![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](docs/design/images/applied.png)
 
-本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う例を [cheatsheat/](cheatsheat/README.md) に置いています。どれも BigInt を使う JavaScript のデモで、パッケージの公開 API には入れていません。
+本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う例を [cheatsheat/](cheatsheat/README.md) に置いています。JavaScript（BigInt）のデモと、同じ計算の C# 版（[cheatsheat/csharp/SeptRadix.cs](cheatsheat/csharp/SeptRadix.cs)、BigInteger）があり、どちらもパッケージの公開 API には入れていません。
 
 | 系統 | デモの例 | 根拠の強さ |
 | --- | --- | --- |
@@ -416,18 +416,19 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 ```sh
 node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs
+powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
 ```
 
 - 根拠の強さ（実装・報告・案・式・推定）と未確認の点は、[cheatsheat/README.md](cheatsheat/README.md)「7進の先行例と未確認の点」にあります。2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) です。
 - 確かめたのは二値 CPU 上の計算だけです。7 値の信号で動く回路の動作と処理速度は確かめていません。
-- このテストは `npm test` にも入っています。上のコマンドは応用例だけを確かめるときに使います。
+- JavaScript のテストは `npm test` に、C# のテストは `tests/Test-SeptLogic.ps1` に入っています。上のコマンドは応用例だけを確かめるときに使います。.NET で走らせるときは `dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj` です。
 
 </details>
 
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-- テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っています。
+- テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っていて、`.ps1` は最後に応用例の C# 版（`cheatsheat/tests/Test-SeptRadix.ps1`）も別のプロセスで走らせます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sept.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
