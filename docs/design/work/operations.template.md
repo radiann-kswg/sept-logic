@@ -1,3 +1,5 @@
+> これは雛形です。組み立てた仕様書は [docs/OPERATIONS.md](../../OPERATIONS.md) にあります（`node docs/design/work/operations.mjs` で組み立てる）。
+
 # 演算の仕様
 
 sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの整数です。JavaScript（`js/sept.js`）と C#（`unity/Runtime/SeptLogic.cs`）は、どちらもこの表と同じ結果を返します。

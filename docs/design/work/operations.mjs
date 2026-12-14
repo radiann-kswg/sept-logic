@@ -33,5 +33,6 @@ function expand(_, kind, body) {
   }
 }
 
-const template = readFileSync(new URL('operations.template.md', import.meta.url), 'utf8');
+// 雛形の冒頭の注記（「これは雛形です」の引用 1 行）は仕様書に写さない
+const template = readFileSync(new URL('operations.template.md', import.meta.url), 'utf8').replace(/^> これは雛形です。[^\n]*\r?\n\r?\n/, '');
 writeFileSync(new URL('../../OPERATIONS.md', import.meta.url), template.replace(/\{\{(\w+) ([^}]+)\}\}/g, expand));
