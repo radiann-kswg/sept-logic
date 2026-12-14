@@ -1,5 +1,6 @@
 import * as logic from '../../js/sept.js';
 import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { b, digits, y, x, k, W, N, high, direct, shiftAdd, nearest, bag, total, trie, bits,
          compare, nonzero, gray, morton, split, index, prefix } from '../examples/radix.mjs';
@@ -37,6 +38,7 @@ test('上位桁・余り・丸め・11倍を全数照合し、桁不足と範囲
     assert.equal(top + low, expected);
   }
   for (const bad of [-1n, N + 1n, 1]) assert.throws(() => high(bad), RangeError);
+  for (const bad of [-1n, 1]) assert.throws(() => shiftAdd(bad), RangeError);
   for (const [scale, first] of [[B, 49n], [B / b, 4n]]) {
     const m = (scale + y - 1n) / y;
     for (let n = 0n; n < first; n++) assert.equal(n * m / scale, n / y);
@@ -107,6 +109,7 @@ test('反射 Gray の順序・復号・隣接性・閉路の端を別々に照�
     assert.deepEqual(gray(word, true), triples[i]);
     if (i) assert.deepEqual(distance(codes[i - 1], word), [1, 1n]);
   });
+  assert.throws(() => gray([0n], 'no'), TypeError);
   const changes = b % 2n ? 3 : 1;
   assert.deepEqual(distance(codes.at(-1), codes[0]), [changes, BigInt(changes) * (b - 1n)]);
 });
@@ -183,4 +186,22 @@ test('本体の演算と位取り演算の区別', () => {
   assert.equal(logic.multiply(3, 5), 1);
   assert.equal(logic.divide(1, 5), 3);
   assert.equal(high(1n).q, 0n);
+});
+
+test('README の境界表・件数・相対リンクが実装と一致', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const rows = [...readme.matchAll(/^\| (\d+) \| `(\d+) × (\d+) = (\d+)│(\d+)` \| (\d+) \| (\d+) \|$/gm)];
+  assert.equal(rows.length, 20);
+  for (const [, n, input, times, top, low, q, r] of rows) {
+    const h = high(BigInt(n));
+    assert.equal(input, BigInt(n).toString(Number(b)).padStart(digits, '0'));
+    assert.equal(times, x.toString(Number(b)));
+    assert.deepEqual([h.top, h.low, h.q, h.r], [top, low, BigInt(q), BigInt(r)]);
+  }
+  for (const count of [triples.length ** 2, triples.length, words(2).length ** 2, 2 * triples.length ** 2]) {
+    assert.ok(readme.includes(` ${count} `), `件数 ${count} が README に無い`);
+  }
+  const links = [...readme.matchAll(/\]\((?!https?:)([^)#]+)/g)].map(m => m[1]);
+  assert.ok(links.length >= 4);
+  for (const link of links) assert.ok(existsSync(new URL(`../${link}`, import.meta.url)), link);
 });

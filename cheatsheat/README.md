@@ -4,7 +4,7 @@
 
 ## まず試す
 
-リポジトリ直下で Node.js 24 を使う。追加インストールは不要。
+リポジトリ直下で Node.js 18 以上を使う（22・24 で確認）。追加インストールは不要。
 
 ```sh
 node cheatsheat/examples/demo.mjs
@@ -19,7 +19,9 @@ node --test cheatsheat/tests/radix.test.mjs
 
 1. `B = 7^2 = 49`、`x = ceil(B/y) = 10` とする。`n×x` を丸めず 4 桁確保する。
 2. 右 2 桁を落とし、残りを商 q とする。`e = xy−B = 1` なので `Ne = 48 < 49`。誤差 `ne/(yB)` は次の整数までの最小距離 `1/y` より小さい。補正は不要。
-3. 余りは `r = n−qy`。同じ条件なら下位桁 L だけでも `floor(Ly/B) = r` となる。実際 `Ly = rB + ne`。最近整数へは `2r ≥ y` のときだけ 1 を足す（丁度半分は上）。定数 `11`（7進）倍なら 1 桁左へ送り元の数を足す。最大入力を幅 2 桁のまま処理すると桁があふれる。
+3. 余りは `r = n−qy`。同じ条件なら下位桁 L だけでも `floor(Ly/B) = r` となる。実際 `Ly = rB + ne`。
+
+商の求め方の付録として、デモには次の 2 つも入れた。最も近い整数へ丸めるには、`2r ≥ y` のときだけ商に 1 を足す（ちょうど半分は上。y=5 は奇数なので起きない）。定数 `11`（7進。十進の 8）倍は、1 桁左へ送って元の数を足す。最大入力 48（7進 66）の 8 倍は 7進 1056 で 4 桁になるので、幅 2 桁のままでは桁があふれる。
 
 4 × 13 と 5 × 13 の間で商が 0 から 1 に変わる。下表は中央列だけが7進。`│` は読み取り位置を示す。
 
@@ -46,9 +48,9 @@ node --test cheatsheat/tests/radix.test.mjs
 | 45 | `63 × 13 = 12│12` | 9 | 0 |
 | 48 | `66 × 13 = 12│54` | 9 | 3 |
 
-**範囲を変えるとき**　積幅も広げて同じ式を使うと、最初の不一致は n=49（10、正解 9）。下位を 1 桁だけ落とす設定で乗数を 2 に選び直すと n=4 で 1、正解は 0。共通課題の十進 ÷5 では同じ入力範囲で k=2、x=10、W=4 が使える。この乗数は 1 を超える。
+**範囲を変えるとき**　積幅も広げて同じ式を使うと、最初の不一致は n=49（10、正解 9）。下位を 1 桁だけ落とす設定で乗数を 2 に選び直すと n=4 で 1、正解は 0。比較表の共通課題（十進の 5 で割る）は、7 進ではこの主例そのもの（k=2、x=10、W=4）になる。
 
-**十分条件の限界**　N=48、y=13、B=343、x=27 に変えると Ne=384。商は全件一致するが、n=43 の直接余りは 5（正解 4）。このときは商から余りを引き戻せる。
+**十分条件の限界**　N=48、y=13、B=343（7³）、x=27 に変えると Ne=384（ここの数はすべて十進。上の表の乗数 `13` は7進で、十進の 10）。商は全件一致するが、n=43 の直接余りは 5（正解 4）。このときは商から余りを引き戻せる。
 
 ## 2〜6. 桁の意味を変えて比べる
 
@@ -62,7 +64,20 @@ node --test cheatsheat/tests/radix.test.mjs
 | 5 トライ | 1 桁を枝とする最大 7 分岐の木。01・02・10 のうち先頭が 0 の語は 2 個。接頭辞の長さだけ枝をたどり、節点の通過数を返す。 | 空接頭辞は全件、重複はその回数だけ数える。枝がなければ 0。全接頭辞を線形走査と比較。 |
 | 6 先読み加算 | 局所和 s が 7 以上なら生成 G、6 なら伝播 P。上位 H と下位 L を `(GH ∨ PH·GL, PH·PL)` で結合。`666 + 000 + 1 = 1000`。 | 2 項と 0/1 の入力キャリーで全 235298 件をリップル・整数和と比較。冗長桁、3 項加算、GF(2) 多項式積には適用しない。 |
 
-[2〜7進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
+[2〜7進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に、7進を含む各基数の検査件数と、先行例の根拠の強さをまとめた。7進の行は下の「7進の先行例と未確認の点」に写した。
+
+## 7進の先行例と未確認の点
+
+比較表の7進の行と、その調査記録（[整数](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/arith.md)・[集合とデータ構造](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/sets.md)・[符号と回路](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/codes.md)）の写し。根拠の強さは、**実装**＝公開コード、**報告**＝著者による実験、**案**＝論文・特許の設計やシミュレーション、**式**＝一般定義の適用、**推定**＝実装から導いた上限。どれも、このデモがそのまま製品に使われているという意味ではない。
+
+| 系統 | 根拠 | 7進に関係する先行例 | 未確認 |
+|---|---|---|---|
+| 1 整数乗除算 | 案 | Ho・Smith（1990）§3.3 の積分器列の乗算器。7進 4 桁×4 桁だが、桁は −4〜4 の 9 種類で通常の 0〜6 と異なる | 同じ定数除算を採用した製品 |
+| 2 多重集合 | 式 | Girish・John §2 の上限付き多重集合を上限 6 で使う | 専用ハード |
+| 3 ワード内並列 | 報告 | Boothby・Bradshaw（2009）§4.2 の F₇ のビット面加算。冗長な表現を許す設計で、大小比較に使う正規の 0〜6 とは前提が違う。ガード比較は Vigna §4 を参考にした本調査の独自例 | — |
+| 4 Gray・Morton | 式 | Bouyuklieva ほか §2 定理2・系1 と Algorithm 7、Dick §2.3 の桁交互配置（区画番号 x+7y） | 7値の機器での採用。Er（1984）と Morton（1966）の本文 |
+| 5 記号列・トライ | 推定 | SeqAn3 の `fm_index.hpp` で、DNA 5 文字に区切りと番兵を足すと内部で最大 7 記号（構成から算出） | 7 記号を指定した rank／select の実測 |
+| 6 先読み加算 | 式 | Weinberger の基数 r の生成・伝播の式を r=7 に当てはめ、局所和 6 で伝播 | 7値信号で動く先読み加算器の実機 |
 
 ## 出典と適用範囲
 
@@ -70,6 +85,6 @@ node --test cheatsheat/tests/radix.test.mjs
 
 - 整数は [Lemire ほか §4.1–4.2](https://arxiv.org/pdf/2012.12369) の商と余りの条件を参照。シフト加算と丸めは位取りと余りから導出。
 - 集合は [Girish & John §2](https://www.uav.ro/jour/index.php/tamcs/article/download/2146/1930#page=3) の上限付き多重集合、ワードは [Vigna §4](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) の二進フィールド比較を参照。
-- [Bouyuklieva ほか §2・Algorithm 7](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は本調査の一般化。
+- [Bouyuklieva ほか §2 定理2・系1、Algorithm 7](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は本調査の一般化。
 - [Ferragina ほか §3.1–3.2](https://www.cs.helsinki.fi/u/vmakinen/papers/talg07.pdf) の多記号列への問い合わせを、ここでは位置列で実装。論文の圧縮木は実装していない。トライは [Sedgewick・Wayne §5.2 の TrieST](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java#L47-L162) の256分岐と keysWithPrefix を参考に、キーを桁列に変え、接頭辞に一致する語数を保持する。
-- [Weinberger, Circuits For Any Radix](https://patents.google.com/patent/US3983382A/en) と [Brent & Kung §§3–4](https://maths-people.anu.edu.au/brent/pd/rpb060.pdf) を参照。ここでは区間長を倍にする論理シミュレーションを行い、特定回路の配線や遅延は再現しない。
+- 先読み加算は [Weinberger, US3983382A](https://patents.google.com/patent/US3983382A/en)（題名は *Adder with fast detection of sum equal to zeroes or radix minus one*。第7〜9欄に基数 r の出力キャリーの式がある）と、[Brent & Kung §§3–4](https://maths-people.anu.edu.au/brent/pd/rpb060.pdf) の (G, P) の結合則を参照。ここでは全桁で区間長を倍にしていく論理シミュレーション（Kogge–Stone 型の並べ方）を行い、Brent–Kung の木そのものや特定回路の配線・遅延は再現しない。

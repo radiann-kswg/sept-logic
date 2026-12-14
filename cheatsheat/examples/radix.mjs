@@ -24,7 +24,10 @@ export function direct(n) {
 }
 
 // 11 (b進) 倍と、最も近い整数への丸め（ちょうど半分は上）。
-export const shiftAdd = n => n * b + n;
+export function shiftAdd(n) {
+  if (typeof n !== 'bigint' || n < 0n) throw new RangeError('input');
+  return n * b + n;
+}
 export function nearest(n) {
   const { q, r } = high(n);
   return q + (2n * r >= y ? 1n : 0n);
@@ -64,6 +67,7 @@ export function nonzero(A) {
 
 // 反射方向は、それまでの Gray 桁の和の偶奇で決まる。
 export function gray(word, inverse = false) {
+  if (typeof inverse !== 'boolean') throw new TypeError('inverse');
   let sum = 0n;
   return word.map(a => {
     checkDigit(a);
@@ -121,9 +125,9 @@ export function trie(words) {
       current.count++;
     }
   }
-  return prefix => {
+  return head => {
     let current = root;
-    for (const digit of prefix) {
+    for (const digit of head) {
       checkDigit(digit);
       current = current?.children[digit];
     }
