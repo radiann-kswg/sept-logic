@@ -18,18 +18,18 @@ constants live outside the enum, so `ToString()` returns the names of the virtue
 ```csharp
 using RadianN.Logic;
 
-Sept.BrotherlyLove.And(Sept.Abstinence);              // BrotherlyLove (2): the smaller one
-Sept.BrotherlyLove.Not();                             // Chastity (4): 6 - x; 3 stays in place
+Sept.BrotherlyLove.And(Sept.Abstinence);              // BrotherlyLove (2): the smaller
+Sept.BrotherlyLove.Not();                             // Chastity (4): 6 - x
 Sept.Patience.ImpliesLukasiewicz(Sept.BrotherlyLove); // Abstinence (5): min(6, 6 - 3 + 2)
-Sept.Abstinence.ImpliesSugihara(Sept.Chastity);       // Liberality (1): Not(a) And b when a is above b
-Sept.Abstinence.Add(Sept.Chastity);                   // BrotherlyLove (2): 5 + 4 (mod 7)
-Sept.Patience.Divide(Sept.BrotherlyLove);             // Abstinence (5): 2 * 5 = 10 = 3 (mod 7)
-Sept.BrotherlyLove.Inverse();                         // Chastity (4): 2 * 4 = 8 = 1 (mod 7)
-SeptLogic.FromBalanced(-3);                           // Humility (0): a digit of balanced septenary
-Sept.Patience.ToBalanced();                           // 0: the middle value is the digit 0
-Sept.Humility.Relation(Sept.Chastity);                // 4: steps from humility to chastity around the ring
-Sept.Humility.Prevail(Sept.Chastity);                 // Humility: it prevails over what is 1, 2 or 4 steps ahead
-Sept.Humility.Succumb(Sept.Patience);                 // Humility: 3, 5 or 6 steps ahead, the other one prevails
+Sept.Abstinence.ImpliesSugihara(Sept.Chastity);       // Liberality (1): Not(5) And 4
+Sept.Abstinence.Add(Sept.Chastity);                   // BrotherlyLove (2): 5 + 4 = 9 = 2
+Sept.Patience.Divide(Sept.BrotherlyLove);             // Abstinence (5): 2 * 5 = 10 = 3
+Sept.BrotherlyLove.Inverse();                         // Chastity (4): 2 * 4 = 8 = 1
+SeptLogic.FromBalanced(-3);                           // Humility (0): balanced digit -3
+Sept.Patience.ToBalanced();                           // 0: the middle is the digit 0
+Sept.Humility.Relation(Sept.Chastity);                // 4: chastity is 4 steps ahead
+Sept.Humility.Prevail(Sept.Chastity);                 // Humility: 4 steps ahead, a wins
+Sept.Humility.Succumb(Sept.Patience);                 // Humility: 3 steps ahead, b wins
 ```
 
 Dividing by 0 throws `DivideByZeroException`. A value outside 0..6 throws
