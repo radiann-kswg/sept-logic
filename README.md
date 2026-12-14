@@ -79,6 +79,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 
 #### 演算の書き方
 
+![式評価の読み方。節食 + 貞潔 * 3 の木（* が先で 5、節食を足して 3）、同じ演算の 3 通りの書き方と日本語名、変数が残ると 7・49・343 行の表になり 4 つ以上はエラー、範囲外の値と 0 での割り算の扱い](docs/design/images/eval.png)
+
 | | 書き方 | 例 |
 | --- | --- | --- |
 | JavaScript | 関数 | `and(TRUE, MIDDLE)` |
@@ -305,6 +307,8 @@ add(1, 100 % 7);  // 3: 月曜の 100 日後は水曜
 <details>
 <summary><b>演算の一覧</b>　すべての演算の式と内容</summary>
 
+![演算の地図。一列の論理は not・and・or から、体の演算は add・negate・multiply・inverse から、輪の演算は relation から組み立てる。下に、見方をつなぐ式 not(x) = subtract(6, x)、relation(a, b) = subtract(b, a)、平衡 7 進では否定が符号の反転](docs/design/images/map.png)
+
 | 関数 | 式 | 内容 |
 | --- | --- | --- |
 | `not`（`mirror`） | `6 − x` | 否定。0↔6、1↔5、2↔4。3 は動かない |
@@ -429,6 +433,8 @@ powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
 
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
+
+![変えたら、作り直して確かめる。js/sept.js から tests/vectors.txt と docs/OPERATIONS.md を、sept.mjs から図を、README などから PDF を作るコマンド。最後に npm test と Test-SeptLogic.ps1 を通す](docs/design/images/workflow.png)
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っていて、`.ps1` は最後に応用例の C# 版（`cheatsheat/tests/Test-SeptRadix.ps1`）も別のプロセスで走らせます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。

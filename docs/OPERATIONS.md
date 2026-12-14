@@ -18,6 +18,8 @@ sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの�
 
 このほかに、平衡 7 進の桁との変換（`fromBalanced` `toBalanced`）があります。
 
+![演算の地図。一列の論理は not・and・or から、体の演算は add・negate・multiply・inverse から、輪の演算は relation から組み立てる。下に、見方をつなぐ式 not(x) = subtract(6, x)、relation(a, b) = subtract(b, a)、平衡 7 進では否定が符号の反転](design/images/map.png)
+
 ## 一覧
 
 | 関数 | 式 | 内容 |
