@@ -1,6 +1,6 @@
 # 閲覧用の図
 
-7 つの値の名前と、演算の表や性質を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「sept-logic」にも置いています。
+7 つの値の名前と、演算の表や性質を人が読み取るための図です。作図スクリプトで HTML を組み立て、PNG に書き出しました。同じ図を Claude Design のキャンバス「sept-logic README 図解」にも置いています。
 
 - 正本ではありません。内容の正本は下の表の「対応する箇所」です。食い違ったら正本を正とし、図を直します。
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sept.js` と `skills/sept-logic/scripts/sept-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 3 つに勝ち、3 つに負ける」「どの 2 つの値にも、共通して勝つ相手と負ける相手がちょうど 1 つずつある」「0・3・6 だけを使うと三値論理と同じ表になる」「五値の総当たりでは、この形は作れない」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
@@ -38,7 +38,7 @@ node docs/design/work/build.mjs sept SeptRing  # 1 枚だけ
 | `work/sept.mjs` | 11 枚の図の定義。`js/sept.js` と式評価スクリプト（図 11 は `cheatsheat/examples/radix.mjs`）を実行して値と表を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sept/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、頁「sept-logic」と 10 枚の枠（高さと名前）を書き足す。1 段目が冒頭の 2 枚、2 段目からが「詳しく」の図 |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、4 つの頁（値と読み方・論理・含意と先行事例・輪・体の演算と平衡 7 進・応用例）と 11 枚の枠（高さと名前）を書き足す。すでにある枠は、キャンバス上で動かした位置と頁を保つ |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sept.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Sept*.dc.html` をキャンバスの `project/` へ送ります。

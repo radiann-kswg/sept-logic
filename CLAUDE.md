@@ -6,6 +6,6 @@
 
 Claude 向け補足（共通の指示は `AGENTS.md` にだけ書く。ここには Claude の道具でしか通じないことだけを書く）:
 
-- README の図（`AGENTS.md`「仕様書と図」）は、Claude Design のキャンバス「リポジトリ README 図解」（https://claude.ai/artifact/V8rqspU53PaNGx6VZaY6iV）の頁「sept-logic」にも置く。アートボードは `project/Sept*.dc.html`、索引は `project/canvas.json`。送るときは Artifact の道具で、索引を読み出す → `canvas-index.mjs` に通す → 索引と `docs/design/work/canvas/Sept*.dc.html` を 1 回でまとめて送る。ほかの頁の枠とファイルには触れない。
+- README の図（`AGENTS.md`「仕様書と図」）は、Claude Design のキャンバス「sept-logic README 図解」（https://claude.ai/artifact/PComytP3HLKzariwsoN5pS）にも置く。アートボードは `project/Sept*.dc.html`、索引は `project/canvas.json`。送るときは Artifact の道具で、索引を読み出す → `canvas-index.mjs` に通す（すでにある枠の位置と頁は保つ）→ 索引と `docs/design/work/canvas/Sept*.dc.html` を 1 回でまとめて送る。共用だった旧キャンバス「リポジトリ README 図解」（V8rqspU53PaNGx6VZaY6iV）には書き込まない。
 - アートボードは静的なマークアップなので、`build.mjs` は `<x-dc>` の中身をそのまま HTML にして、ヘッドレス Chrome で 2 倍の解像度で撮っている。
 - 図の見た目には frontend-design スキルと emil-design-eng スキルを使う。仕上がりは PNG を Read で開いて目で確かめる。
