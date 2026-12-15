@@ -421,6 +421,8 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 | 5 記号列・トライ | 7 種類の記号の rank／select と、最大 7 分岐のトライ | 推定 |
 | 6 先読み加算 | 局所和が 7 以上なら生成、6 なら伝播として、桁上げを区間ごとにまとめる | 式 |
 
+[Morton 順で地図の 4 マスを探す例](cheatsheat/README.md#morton-range)では、7 進の区画の角をまたぐと、両隅の番号を含む 345 個のうち 341 個が範囲外になります。
+
 ```sh
 node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs

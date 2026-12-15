@@ -81,6 +81,16 @@ dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
 
 [2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に、7 進を含む各基数の検査件数と、先行例の根拠の強さをまとめた。7 進の行は下の「7 進の先行例と未確認の点」に写した。
 
+<a id="morton-range"></a>
+
+### Morton 順で地図の 4 マスを探す
+
+各軸で `06₇` から `10₇` へ繰り上がる 2×2 マスは、4 つの別々の 7×7 区画に入る。上位から `y₁ x₁ y₀ x₀` と並べると、キーは `0066₇`、`0160₇`、`1006₇`、`1100₇`（十進で 48、91、349、392）。**48〜392 の両端を含めた 345 個のうち、341 個は範囲外**になる。
+
+`mortonRanges(6n, 6n, 7n, 7n)`（C# は `SeptRadix.MortonRanges(6, 6, 7, 7)`）は上の 4 点を 1 点ずつの区間で返す。引数は `(x0, y0, x1, y1)`、各軸 2 桁（十進 0〜48）の整数で両端を含む。下限が上限を超える入力は拒否する。交わる区画だけを番号順にたどり、丸ごと入る区画をまとめ、連続するキーを `[先頭, 末尾]` の配列にして返す。49×49 の格子で 2×2 の全 2304 か所と、端点を 0、6、7、48 から選ぶ 100 長方形を全点の復号と照合した。
+
+[Tropf・Herzog の図9](https://www.vision-tools.com/h-tropf/multidimensionalrangequery.pdf#page=4)（2026-12-15 確認）は二進の探索木で候補を絞る例。ここでの 7 進の区間分割は独自の応用。
+
 ## 7 進の先行例と未確認の点
 
 比較表の7 進の行と、その調査記録（[整数](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/arith.md)・[集合とデータ構造](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/sets.md)・[符号と回路](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/codes.md)）の写し。根拠の強さは、**実装**＝公開コード、**報告**＝著者による実験、**案**＝論文・特許の設計やシミュレーション、**式**＝一般定義の適用、**推定**＝実装から導いた上限。どれも、このデモがそのまま製品に使われているという意味ではない。
