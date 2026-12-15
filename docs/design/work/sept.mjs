@@ -567,7 +567,7 @@ function appliedFig() {
   const lbl = ['y', 'x', 'y', 'x'];
   const c5 = fcard('4', 'Morton 順', 'x と y の桁を交互に並べる', col(10, line(text('x =', 16, SUB), word(X), text('y =', 16, SUB), word(Y)),
     `<div style="display: flex; gap: 3px">${mc.map((v, i) => `<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 2px">${dg(Number(v))}${mono(lbl[i], 16, SUB)}</span>`).join('')}</div>`),
-    '各段で 7×7 の区画を x + 7y の順に選ぶ。', '式', '2 桁座標 2401 点で往復');
+    '各段で 7×7 の区画を x + 7y の順に選ぶ。' + (() => { const rs = R.mortonRanges(6n, 6n, 7n, 7n).map(([p, q]) => [Number(p), Number(q)]); const all = rs.at(-1)[1] - rs[0][0] + 1; if (rs.length !== 4 || rs.some(([p, q]) => p !== q) || all !== 345) throw new Error('範囲検索の数が変わった'); return `範囲検索では、x・y が 6〜7 の 4 点の番号 ${rs.map(r => r[0]).join('・')} の間に、範囲外の ${all - 4} 個が入る（mortonRanges は 4 区間を返す）。`; })(), '式', '2 桁座標 2401 点で往復');
 
   // 5. 記号列とトライ
   const ix = R.index(A);
