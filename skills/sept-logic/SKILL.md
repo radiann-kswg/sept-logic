@@ -1,6 +1,6 @@
 ---
 name: sept-logic
-description: Seven-valued logic on the values 0..6 — the chain logic on 0<1<2<3<4<5<6 (NOT / AND / OR / NAND / NOR / XOR / implication in the Kleene, Łukasiewicz, Gödel and Sugihara RM7 seven-valued forms, with 0 / 3 / 6 behaving as the three-valued false / null / true), the field operations of GF(7) (add, subtract, negate, multiply, inverse, divide), the digits of balanced septenary, and, as one example reading, the seven virtues (humility, liberality, brotherly love, patience, chastity, abstinence, diligence) with the ring operations relation, prevail and succumb of the Paley tournament on seven points (each value beats the values 1, 2 and 4 steps ahead, read as faith, hope and charity). Use when evaluating or explaining 7値論理・七値論理・sept・septenary logic・七値の NAND/NOR/XOR/含意・mod 7 の割り算・RM7・七すくみ・七つの美徳・三対神徳・Paley トーナメント・七曜の日送り, building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/sept-logic npm package, the com.radiann-kswg.sept-logic Unity package or the RadianN.SeptLogic NuGet package.
+description: Seven-valued logic on the values 0..6 — the chain logic on 0<1<2<3<4<5<6 (NOT / AND / OR / NAND / NOR / XOR / implication in the Kleene, Łukasiewicz, Gödel and Sugihara RM7 seven-valued forms, with 0 / 3 / 6 behaving as the three-valued false / null / true), the field operations of GF(7) (add, subtract, negate, multiply, inverse, divide), the digits of balanced septenary, and, as one example reading, the seven virtues (humility, liberality, brotherly love, patience, chastity, abstinence, diligence) with the ring operations relation, prevail and succumb of the Paley tournament on seven points (each value beats the values 1, 2 and 4 steps ahead, read as faith, hope and charity). Use when evaluating or explaining 7値論理・七値論理・sept・septenary logic・七値の NAND/NOR/XOR/含意・mod 7 の割り算・RM7・七すくみ・七つの美徳・三対神徳・Paley トーナメント・七曜の日送り, building operation tables, or writing Python / JavaScript / Unity C# / .NET C# code with the @radiann-kswg/sept-logic npm package, the com.radiann-kswg.sept-logic Unity package or the RadianN.SeptLogic NuGet package.
 argument-hint: "[expression] [name=0..6|false|middle|true|謙遜..勤勉|humility..diligence ...]"
 ---
 
@@ -105,6 +105,19 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/sept-logic/scripts/sept-eval.mjs" "prevail(a,
 
 ## コードを書くとき
 
+### Python
+
+Python 3.10 以上。リポジトリ直下で `python -m pip install .`。関数は snake_case（fromBalanced → from_balanced）。予約語には `_` を付ける。値は整数 0〜6。`divide` は法 7 の体の商です。
+
+```python
+import sept_logic as L
+
+assert L.divide(1, 5) == 3
+assert L.to_balanced(L.MIDDLE) == 0
+```
+
+符号なしの位取りは [cheatsheat/examples/radix.py](../../cheatsheat/examples/radix.py) の例を参照する。本体の公開 API には含めない。
+
 ### JavaScript（ES modules）
 
 ```sh
@@ -156,5 +169,7 @@ Sept w = Sept.Humility.Prevail(Sept.Chastity);     // Humility（0）
 最初の積の上位が商。下位 k 桁に除数を掛け、二度目の積の上位が余り。`Ne < B` を先に確かめ、等号を含め条件を外れたら直接法は使わない。商は合うのに直接余りが外れる例（除数 13、入力 43）も示す。
 
 ## テスト
+
+Python はリポジトリ直下で `python -m unittest discover -s tests`。
 
 リポジトリのルートで `npm test`。Windows では `powershell -NoProfile -File tests/Test-SeptLogic.ps1` で、JavaScript の結果（`tests/vectors.txt`、2484 件）を C# の実装で 1 件ずつ確かめられる。

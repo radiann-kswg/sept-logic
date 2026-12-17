@@ -4,6 +4,22 @@
 
 ## まず試す
 
+### Python
+
+リポジトリ直下で [radix.py](examples/radix.py) を読み込む。Python 3.10 以上の標準ライブラリのみを使う。桁列は上位から並べたリストまたはタプルで、各桁は 0〜6 の整数とする。
+
+```python
+from cheatsheat.examples import radix as r
+
+result = r.high(6)
+assert (result.q, result.r, r.direct(6)) == (1, 1, 1)
+assert r.prefix([6], [0], 1) == [1, 0]
+```
+
+`python -m unittest discover -s tests -p test_radix.py` で[応用例のテスト](../tests/test_radix.py)を実行する。固定除算は全入力、先読み加算は 3 桁の全組と入力キャリー 2 通り、Morton 順は全点と代表的な長方形を照合する。
+
+### JavaScript
+
 リポジトリ直下で Node.js 18 以上を使う（22・24 で確認）。追加インストールは不要。
 
 ```sh

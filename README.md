@@ -2,7 +2,7 @@
 
 **0〜6 の 7 つの値で、論理演算（否定・連言・選言・含意など）と、7 で割った余りの四則を計算する、依存ライブラリなしの七値論理です。**
 
-JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
+JavaScript・Python・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、六値論理の [sext-logic](https://github.com/radiann-kswg/sext-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
 
 ## 7 つの値
 
@@ -21,6 +21,8 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 - 3 は値の並びの真ん中で、否定 `not` で動かない値は 3 だけです。0・3・6 だけを使うと、trit-logic の `false`・`null`・`true` と同じ表になります。
 
 ## まず試す
+
+[Python](#python) はリポジトリ直下で `python -m pip install .` を実行し、`import sept_logic` で使えます。
 
 ```sh
 npm install git+https://github.com/radiann-kswg/sept-logic.git#v0.1.0
@@ -74,7 +76,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 5 | `ABSTINENCE` | `Sept.Abstinence` | `5`・`abstinence`・`節食` |
 | 6 | `TRUE`・`DILIGENCE` | `SeptTruth.True`・`Sept.Diligence` | `6`・`true`・`diligence`・`勤勉` |
 
-- JavaScript の値は整数そのもので、独自の型は足していません。C# の型は `enum Sept { Humility, Liberality, BrotherlyLove, Patience, Chastity, Abstinence, Diligence }`（要素の名前は七つの美徳から借りたもの）で、`SeptTruth` は同じ値の定数です。
+- JavaScript と Python の値は整数そのもので、独自の型は足していません。C# の型は `enum Sept { Humility, Liberality, BrotherlyLove, Patience, Chastity, Abstinence, Diligence }`（要素の名前は七つの美徳から借りたもの）で、`SeptTruth` は同じ値の定数です。
 - 式評価は、大文字と小文字を区別しません。値の語は変数の名前に使えないので、変数には a・b・c などを使います。
 
 #### 演算の書き方
@@ -338,9 +340,32 @@ add(1, 100 % 7);  // 3: 月曜の 100 日後は水曜
 </details>
 
 <details>
-<summary><b>使い方</b>　JavaScript／Unity C#／.NET／Claude Code プラグイン</summary>
+<summary><b>使い方</b>　JavaScript／Python／Unity C#／.NET／Claude Code プラグイン</summary>
 
 ![1 つの表を 4 つの入り口で使う。js/sept.js は npm、unity/Runtime/SeptLogic.cs は Unity パッケージと .NET（NuGet）が共有し、skills/sept-logic/ は Claude Code プラグイン。下に、同じ結果であることの確かめ方（docs/OPERATIONS.md、tests/vectors.txt 2484 件、npm test）](docs/design/images/packages.png)
+
+#### Python
+
+Python 3.10 以上で、リポジトリ直下から `python -m pip install .` で導入します。[実装](python/sept_logic.py)の実行には標準ライブラリだけを使います。
+
+```python
+import sept_logic as L
+
+assert L.divide(1, 5) == 3
+assert L.to_balanced(L.MIDDLE) == 0
+```
+
+値は整数 0〜6。`divide` は法 7 の体の商です。
+
+| 項目 | Python での扱い |
+| --- | --- |
+| 論理演算の予約語 | `and_`・`or_`・`not_` |
+| 関数名 | snake_case（`fromBalanced → from_balanced`） |
+| 整数以外（`bool` を含む） | `TypeError` |
+| 範囲外の値 | `ValueError` |
+| 0 での除算 | `ZeroDivisionError` |
+
+リポジトリ直下で `python -m unittest discover -s tests` を実行します。JavaScript・C# と共通の [照合データ](tests/vectors.txt) を使います。[位取りの例](cheatsheat/examples/radix.py)はパッケージに含めません。
 
 #### JavaScript (ES modules)
 
@@ -388,7 +413,7 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 
 #### Claude Code プラグイン
 
-このリポジトリは Claude Code のプラグイン兼マーケットプレイスでもあります。演算表、式の評価、上の 3 言語での使い方をまとめたスキル `sept-logic` が入ります。
+このリポジトリは Claude Code のプラグイン兼マーケットプレイスでもあります。演算表、式の評価、JavaScript・Python・C# での使い方をまとめたスキル `sept-logic` が入ります。
 
 ```text
 /plugin marketplace add radiann-kswg/sept-logic
@@ -410,7 +435,7 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 
 ![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。n = 6 では下位 2 桁 L を 5 倍した 14₇ × 5 = 01│06 の上位 2 桁が余り 1。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](docs/design/images/applied.png)
 
-本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う例を [cheatsheat/](cheatsheat/README.md) に置いています。JavaScript（BigInt）のデモと、同じ計算の C# 版（[cheatsheat/csharp/SeptRadix.cs](cheatsheat/csharp/SeptRadix.cs)、BigInteger）があり、どちらもパッケージの公開 API には入れていません。
+本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う例を [cheatsheat/](cheatsheat/README.md) に置いています。JavaScript（BigInt）のデモ、[Python 版](cheatsheat/examples/radix.py)、C# 版（[cheatsheat/csharp/SeptRadix.cs](cheatsheat/csharp/SeptRadix.cs)、BigInteger）があり、いずれもパッケージの公開 API には入れていません。
 
 | 系統 | デモの例 | 根拠の強さ |
 | --- | --- | --- |

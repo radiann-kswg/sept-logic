@@ -2,7 +2,7 @@
 
 # 演算の仕様
 
-sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの整数です。JavaScript（`js/sept.js`）と C#（`unity/Runtime/SeptLogic.cs`）は、どちらもこの表と同じ結果を返します。
+sept-logic が持つすべての演算の表です。値は 0〜6 の 7 つの整数です。JavaScript（`js/sept.js`）・Python（`python/sept_logic.py`）・C#（`unity/Runtime/SeptLogic.cs`）は、共通の入力範囲でこの表と同じ結果を返します。
 
 - 主役は七値論理そのもの（値と演算と、先行する論理との対応）です。7 つの値が何を表すかは決めていません。七つの美徳などの名前は、どれも読み方の一例です。
 - このファイルの表が正本です。表のマスは `js/sept.js` の実行結果から生成しています（`node docs/design/work/operations.mjs`）。
