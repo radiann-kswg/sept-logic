@@ -342,7 +342,7 @@ add(1, 100 % 7);  // 3: 月曜の 100 日後は水曜
 <details>
 <summary><b>使い方</b>　JavaScript／Python／Unity C#／.NET／Claude Code プラグイン</summary>
 
-![1 つの表を 4 つの入り口で使う。js/sept.js は npm、unity/Runtime/SeptLogic.cs は Unity パッケージと .NET（NuGet）が共有し、skills/sept-logic/ は Claude Code プラグイン。下に、同じ結果であることの確かめ方（docs/OPERATIONS.md、tests/vectors.txt 2484 件、npm test）](docs/design/images/packages.png)
+![1 つの表を 5 つの入り口で使う。js/sept.js は npm、python/sept_logic.py は pip install .（L.not_(2) は 4）、unity/Runtime/SeptLogic.cs は Unity パッケージと .NET（NuGet）が共有し、skills/sept-logic/ は Claude Code プラグイン。下に、同じ結果であることの確かめ方（docs/OPERATIONS.md、tests/vectors.txt 2484 件、npm test、python -m unittest）](docs/design/images/packages.png)
 
 #### Python
 
@@ -463,7 +463,7 @@ powershell -NoProfile -File cheatsheat/tests/Test-SeptRadix.ps1
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-![変えたら、作り直して確かめる。js/sept.js から tests/vectors.txt と docs/OPERATIONS.md を、sept.mjs から図を、README などから PDF を作るコマンド。最後に npm test と Test-SeptLogic.ps1 を通す](docs/design/images/workflow.png)
+![変えたら、作り直して確かめる。js/sept.js から tests/vectors.txt と docs/OPERATIONS.md を、sept.mjs から図を、README などから PDF を作るコマンド。最後に npm test・python -m unittest・Test-SeptLogic.ps1 を通す](docs/design/images/workflow.png)
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SeptLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。`npm test` には応用例（[cheatsheat/](cheatsheat/README.md)）のテストも入っていて、`.ps1` は最後に応用例の C# 版（`cheatsheat/tests/Test-SeptRadix.ps1`）も別のプロセスで走らせます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。

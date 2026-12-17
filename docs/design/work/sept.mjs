@@ -683,7 +683,12 @@ function boundsFig() {
   });
 }
 
-// ---- 13. 1 つの表を、4 つの入り口で ----
+// Python 版を動かす（リポジトリ直下で）。値は JavaScript と同じになるはず
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const python = code => { const r = spawnSync('python', ['-c', `import sys; sys.path.insert(0, "python"); import sept_logic as L\n${code}`], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) throw new Error(`python: ${r.stderr}`); return r.stdout.trim(); };
+const pyCount = f => { const r = spawnSync('python', ['-m', 'unittest', 'discover', '-s', 'tests', '-p', f], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) throw new Error(`python ${f}: ${r.stderr}`); assert.ok(!/skipped/.test(r.stderr), `${f}: 省略あり`); return +r.stderr.match(/^Ran (\d+) tests?/m)[1]; };
+
+// ---- 13. 1 つの表を、5 つの入り口で ----
 function packagesFig() {
   const root = new URL('../../../', import.meta.url);
   const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -694,6 +699,11 @@ function packagesFig() {
   assert.equal(JSON.parse(read('package.json')).exports, './js/sept.js');
   assert.equal(S.not(2), 4);
   assert.equal(run('not(2)'), 4);
+  const pyproject = read('pyproject.toml');
+  assert.ok(pyproject.includes('py-modules = ["sept_logic"]') && pyproject.includes('requires-python = ">=3.10"') && pyproject.includes(`version = "${JSON.parse(read('package.json')).version}"`));
+  assert.ok(read('README.md').includes('python -m pip install .'));
+  assert.deepEqual(python('print(L.not_(2), L.divide(1, 5))').split(' ').map(Number), [S.not(2), S.divide(1, 5)]);
+  assert.equal(S.divide(1, 5), 3);
   const path = s => mono(s, 16, INK, 600);
   const src = (name, sub) => `<div style="display: flex; flex-direction: column; gap: 4px">${path(name)}${text(sub, 16, SUB)}</div>`;
   const gate = (name, how, sub) => `<div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 17px">${name}</b><span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}; overflow-wrap: anywhere">${how}</span>${sub ? text(sub, 16, SUB) : ''}</div>`;
@@ -705,6 +715,8 @@ function packagesFig() {
     + headC('書いてある場所') + headC('入り口') + headC('書き方（どれも 2 の否定 → 4）')
     + cellL(src('js/sept.js', 'JavaScript の実装。表の正本を作る側'))
     + cellR(gate('npm（ES モジュール）', '@radiann-kswg/sept-logic')) + cellR(ex('not(2) // 4'))
+    + cellL(src('python/sept_logic.py', 'Python の実装。標準ライブラリだけ'))
+    + cellR(gate('Python（3.10 以上）', 'pip install .', 'リポジトリ直下で入れる')) + cellR(ex('import sept_logic as L<br>L.not_(2)  # 4'))
     + cellL(src('unity/Runtime/SeptLogic.cs', 'C# の実装。1 つのファイルを 2 つの入り口が共有する'), 2)
     + cellR(gate('Unity パッケージ', 'git URL ?path=/unity')) + cellR(ex('Sept.BrotherlyLove.Not() // Chastity (4)'))
     + cellR(gate('.NET（NuGet）', 'RadianN.SeptLogic', '.NET Standard 2.0。csproj が同じ .cs を参照')) + cellR(ex('Sept.BrotherlyLove.Not() // Chastity (4)'))
@@ -712,16 +724,17 @@ function packagesFig() {
     + cellR(gate('Claude Code プラグイン', '/plugin install <span style="white-space: nowrap">sept-logic@sept-logic</span>')) + cellR(ex('/sept-logic:sept-logic not(2) → 4'))
     + `</div>`;
   const check = (n, name, sub) => card(col(8, `<div style="display: flex; align-items: baseline; gap: 10px">${mono(n, 17, SUB, 600)}<b style="font-size: 17px">${name}</b></div>`, text(sub, 16, SUB)));
-  const checks = `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch">`
+  const checks = `<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; align-items: stretch">`
     + check('1', 'docs/OPERATIONS.md', 'すべての表の正本。表のマスは js/sept.js の実行結果から組み立てる（operations.mjs）')
-    + check('2', `tests/vectors.txt　${vectors} 件`, 'JavaScript の結果を 1 行 1 件で書き出し、Test-SeptLogic.ps1 が C# の実装で 1 件ずつ確かめる。最後に応用例の C# 版も照合する')
+    + check('2', `tests/vectors.txt　${vectors} 件`, 'JavaScript の結果を 1 行 1 件で書き出し、Python の test_sept.py と C# の Test-SeptLogic.ps1 が 1 件ずつ確かめる')
     + check('3', 'npm test', '法則と表、式評価、README の例、兄弟パッケージとの照合、7 進の応用例')
+    + check('4', 'python -m unittest', `法 7 の 1 ÷ 5 = ${S.divide(1, 5)} などを vectors.txt で照合し、整数以外と範囲外を拒否する。応用例の Python 版も`)
     + `</div>`;
   return page({
-    title: '1 つの表を、4 つの入り口で',
-    sub: '実装は JavaScript と C# の 2 本。C# は Unity と .NET が同じファイルを使う。同じ表を返すことをテストで確かめている',
+    title: '1 つの表を、5 つの入り口で',
+    sub: '実装は JavaScript・Python・C# の 3 本。C# は Unity と .NET が同じファイルを使う。同じ表を返すことをテストで確かめている',
     body: table + col(12, serifH('同じ結果であることの確かめ方', 17), checks),
-    foot: 'Unity 版と .NET 版は API が同じ（演算は Sept の拡張メソッド）。Claude Code プラグインは式評価に Node.js 18 以上を使う。入れ方は README の「使い方」。',
+    foot: 'Unity 版と .NET 版は API が同じ（演算は Sept の拡張メソッド）。Python 版は関数名を snake_case にし、予約語は and_・or_・not_。Claude Code プラグインは式評価に Node.js 18 以上を使う。入れ方は README の「使い方」。',
   });
 }
 
@@ -904,6 +917,8 @@ function workflowFig() {
   for (const d of docs) assert.ok(read('docs/design/work/pdf.mjs').includes(`'${d}'`), d);
   assert.ok(read('tests/Test-SeptLogic.ps1').includes('Test-SeptRadix.ps1'));
   assert.ok(read('tests/readme.test.js').includes('## 一覧'));
+  assert.ok(read('tests/test_sept.py').includes('with_name("vectors.txt")'));
+  const pyN = pyCount('test_sept.py') + pyCount('test_radix.py');
 
   const src = (path, sub) => `<div style="box-sizing: border-box; height: 100%; padding: 12px 14px; border-radius: 10px; background: ${PANEL}; display: flex; flex-direction: column; justify-content: center; gap: 4px">${mono(path, 16, INK, 600)}${text(sub, 16, SUB)}</div>`;
   const cmd = s => `<div style="box-sizing: border-box; height: 100%; padding: 12px 14px; border-radius: 10px; background: #ffffff; box-shadow: inset 0 0 0 1px ${RULE}; display: flex; align-items: center">${mono(s, 16)}</div>`;
@@ -911,7 +926,7 @@ function workflowFig() {
   const to = `<div style="display: flex; align-items: center; justify-content: center">${svg(22, 16, '', arrow(1, 8, 21, 8, { color: SUB, width: 1.5 }))}</div>`;
   const head = s => `<div style="font-size: 16px; color: ${SUB}; padding: 0 2px 2px">${s}</div>`;
   const ROWS = [
-    [src('js/sept.js', '演算の実装。表の正本を作る側'), cmd('node tests/vectors.mjs'), res('tests/vectors.txt', '2484 行。Test-SeptLogic.ps1 が C# で 1 行ずつ確かめる')],
+    [src('js/sept.js', '演算の実装。表の正本を作る側'), cmd('node tests/vectors.mjs'), res('tests/vectors.txt', '2484 行。Python と C# で 1 行ずつ確かめる')],
     [src('js/sept.js と<br>operations.template.md', '仕様書の文と、表の置き場所'), cmd('node docs/design/work/operations.mjs'), res('docs/OPERATIONS.md', 'README の「演算の一覧」と同じかを npm test が確かめる')],
     [src('docs/design/work/sept.mjs', '図の定義。値は実装を実行して作り、文は assert で確かめる'), cmd('node docs/design/work/build.mjs sept'), res('docs/design/images/*.png', '16 枚。キャンバス用の canvas/*.dc.html も書く')],
     [src('README.md など 6 本', '応用例・仕様書・図の一覧・.NET・スキル'), cmd('node docs/design/work/pdf.mjs'), res('docs/design/work/out/pdf/', 'PDF 6 本。Git には入れない（pandoc と Chrome を使う）')],
@@ -922,13 +937,14 @@ function workflowFig() {
   const check = (c, sub) => card(col(8, mono(c, 16, INK, 600), text(sub, 16, SUB)));
   const checks = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch">`
     + check('npm test', `${testFiles.length} つのテストファイル: 法則と表、tests/vectors.txt、兄弟パッケージとの照合、式評価、README の例と一覧、7 進の応用例`)
-    + check('powershell -NoProfile -File tests/Test-SeptLogic.ps1', 'C# の実装で 2484 件。続けて応用例の C# 版（cheatsheat/tests/Test-SeptRadix.ps1）を別のプロセスで走らせる')
+    + check('python -m unittest discover -s tests', `Python の実装で 2484 件と、整数以外・範囲外の拒否。応用例の Python 版も合わせて ${pyN} テスト`)
+    + `<div style="grid-column: span 2">` + check('powershell -NoProfile -File tests/Test-SeptLogic.ps1', 'C# の実装で 2484 件。続けて応用例の C# 版（cheatsheat/tests/Test-SeptRadix.ps1）を別のプロセスで走らせる') + '</div>'
     + `</div>`;
   return page({
     title: '変えたら、作り直して確かめる',
     sub: '書き出すものはどれもスクリプトが作る。手で直すのは左の列だけ',
-    body: flow + col(12, serifH('最後に通す 2 つ', 17), checks),
-    foot: 'C# の実装（unity/Runtime/SeptLogic.cs）だけを変えたときは .ps1 だけでよい。兄弟パッケージとの照合は、サブモジュール（git submodule update --init）が無ければ省く。',
+    body: flow + col(12, serifH('最後に通す 3 つ', 17), checks),
+    foot: 'C# の実装（unity/Runtime/SeptLogic.cs）だけを変えたときは .ps1 だけ、Python の実装（python/sept_logic.py）だけなら unittest だけでよい。兄弟パッケージとの照合は、サブモジュール（git submodule update --init）が無ければ省く。',
   });
 }
 

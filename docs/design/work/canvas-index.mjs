@@ -15,7 +15,7 @@ const index = JSON.parse(readFileSync(src, 'utf8'));
 // 頁と、その頁に置く図（枠の名前はキャンバスの枠の上に出る）
 const pages = [
   { id: 'sept', name: 'sept-logic：値と読み方', boards: {
-    SeptNames: '値と名前の早見表', SeptReadings: '値の読み方', SeptPaley: '3 つの勝ち方と、共通の相手', SeptOnlySeven: '7 つの値だからこそ', SeptPackages: '1 つの表を、4 つの入り口で', SeptEval: '式評価の読み方', SeptWorkflow: '変えたら、作り直して確かめる' } },
+    SeptNames: '値と名前の早見表', SeptReadings: '値の読み方', SeptPaley: '3 つの勝ち方と、共通の相手', SeptOnlySeven: '7 つの値だからこそ', SeptPackages: '1 つの表を、5 つの入り口で', SeptEval: '式評価の読み方', SeptWorkflow: '変えたら、作り直して確かめる' } },
   { id: 'sept-logic', name: 'sept-logic：論理・含意と先行事例', boards: {
     SeptChain: '一列の論理', SeptSystems: '含意と、ほかの体系の演算', SeptPrior: '先行する論理との対応', SeptMap: '演算の地図' } },
   { id: 'sept-ring', name: 'sept-logic：輪・体の演算と平衡 7 進', boards: {
