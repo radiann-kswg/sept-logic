@@ -20,7 +20,7 @@
 | 8 | `only_seven.png`（SeptOnlySeven） | 7 つの値だからこそ。割り算ができる、真ん中の値が否定で動かない、何歩ずつ巡っても 7 つすべてを通る、引き分け無しで全員が 3 勝 3 敗になる、等しいかどうかを式で書ける | `README.md`「7 つの値だからこそ」、`docs/OPERATIONS.md`「7 つの値だからこそ」 |
 | 9 | `paley.png`（SeptPaley） | 3 つの勝ち方（1 歩先・2 歩先・4 歩先）の矢印と、2 倍で勝ち方が入れ替わること。共通して勝つ相手・負ける相手の表。否定・輪の回転・結合律 | `README.md`「輪の演算（七つの美徳の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 10 | `readings.png`（SeptReadings） | 解釈の一例。七曜の日送りの表、ほかのすくみの案（1〜3 歩先に勝つ・1＋6・1＋3＋3）、名前の候補 | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「値の読み方（解釈の一例）」 |
-| 11 | `applied.png`（SeptApplied） | 7 進の応用例。48 × 13（7 進）の積を上位 2 桁と下位 2 桁に切って商と余りを読む手順と条件、多重集合・ワード内並列・反射 Gray 符号・Morton 順（範囲検索の要点つき）・記号列とトライ・先読み加算の例、根拠の強さ（案・式・報告・推定） | `README.md`「応用例（7 進の桁）」、`cheatsheat/README.md`、`cheatsheat/examples/radix.mjs` |
+| 11 | `applied.png`（SeptApplied） | 7 進の応用例。48 × 13（7 進）の積を上位 2 桁と下位 2 桁に切って商と余りを読む手順と条件、下位 2 桁 L を 5 倍した二度目の積で余りを読む例（n = 6）、多重集合・ワード内並列・反射 Gray 符号・Morton 順（範囲検索の要点つき）・記号列とトライ・先読み加算の例、根拠の強さ（案・式・報告・推定） | `README.md`「応用例（7 進の桁）」、`cheatsheat/README.md`、`cheatsheat/examples/radix.mjs` |
 | 12 | `bounds.png`（SeptBounds） | 上位桁で割れる範囲。主例（B = 49、x = 10、n = 0〜48）と、入力を広げる・落とす桁を 1 桁にする・十分条件を外す（除数 13）の 3 通りで、どの n から破れるか。④ は商が合っても直接求めた余りが破れる例 | `cheatsheat/README.md`「1.」の「範囲を変えるとき」「十分条件の限界」、`cheatsheat/examples/radix.mjs` |
 | 13 | `packages.png`（SeptPackages） | 4 つの入り口（npm・Unity パッケージ・.NET・Claude Code プラグイン）と、どれも 2 の否定が 4 になる書き方。同じ結果であることの確かめ方 3 つ | `README.md`「使い方」、`dotnet/RadianN.SeptLogic.csproj`、`package.json` |
 | 14 | `eval.png`（SeptEval） | 式評価の読み方。`節食 + 貞潔 * 3` の木（`*` が先）、同じ演算の 3 通りの書き方と日本語名、変数が残ると総当たりの表（変数 1〜3 つで 7・49・343 行、4 つ以上はエラー）、範囲外の値と 0 での割り算の扱い | `README.md`「値の名前と予約語」、`skills/sept-logic/scripts/sept-eval.mjs` |

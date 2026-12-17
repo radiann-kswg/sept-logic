@@ -408,7 +408,7 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 <details>
 <summary><b>応用例（7 進の桁）</b>　定数での割り算、多重集合、Gray・Morton、先読み加算</summary>
 
-![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](docs/design/images/applied.png)
+![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。n = 6 では下位 2 桁 L を 5 倍した 14₇ × 5 = 01│06 の上位 2 桁が余り 1。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](docs/design/images/applied.png)
 
 本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う例を [cheatsheat/](cheatsheat/README.md) に置いています。JavaScript（BigInt）のデモと、同じ計算の C# 版（[cheatsheat/csharp/SeptRadix.cs](cheatsheat/csharp/SeptRadix.cs)、BigInteger）があり、どちらもパッケージの公開 API には入れていません。
 

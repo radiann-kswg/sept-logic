@@ -483,6 +483,17 @@ function readingsFig() {
 }
 
 // ---- 11. 7 進の応用例（cheatsheat/） ----
+// 固定除算の二度掛け。色の役割は 6 リポジトリの除算の図で共通: 商＝紺、余りの材料 L＝淡い琥珀、余り＝濃い琥珀、使わない桁＝白
+const DV = {
+  q: { bg: '#1f4e8c', fg: '#ffffff', bd: '#1f4e8c', ink: '#1f4e8c' },
+  l: { bg: '#fbe6c8', fg: '#7a4210', bd: '#e8bf86', ink: '#8a4b14' },
+  r: { bg: '#e0973a', fg: '#2b1700', bd: '#c27a1f', ink: '#8a4b14' },
+  x: { bg: '#ffffff', fg: '#9aa0a6', bd: RULE, ink: SUB },
+};
+const dvCell = (d, role) => `<span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 30px; box-sizing: border-box; border-radius: 5px; border: 1px solid ${DV[role].bd}; background: ${DV[role].bg}; color: ${DV[role].fg}; font-family: ${MONO}; font-size: 16px; font-weight: 700">${d}</span>`;
+const dvGroup = (s, role) => `<span style="display: inline-flex; gap: 3px">${[...s].map(d => dvCell(d, role)).join('')}</span>`;
+// 二度掛けの 2 行。各行は [見出し, 左の桁, 右の桁, 左の役, 右の役, 結果]。縦線の位置を揃える
+const twoStep = rows => `<div style="display: grid; grid-template-columns: auto auto 2px auto auto; justify-content: start; align-items: center; gap: 8px 6px">${rows.map(([lab, l, r, lr, rr, res]) => `<span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}; white-space: nowrap">${lab}</span><span style="justify-self: end">${dvGroup(l, lr)}</span><span style="width: 2px; height: 34px; background: ${INK}"></span>${dvGroup(r, rr)}<span style="margin-left: 8px; font-size: 16px; font-weight: 700; color: ${DV[lr].ink}; white-space: nowrap">${res}</span>`).join('')}</div>`;
 function appliedFig() {
   const b = Number(R.b), seven = n => BigInt(n).toString(b);
   const digitsOf = (n, w) => [...seven(n).padStart(w, '0')].map(Number);
@@ -531,8 +542,11 @@ function appliedFig() {
     [`e = 5x − 49 = ${e}`, `最大入力 48 でも 48 × ${e} = ${R.N * e} < 49。補正なしで全 49 入力の商が合う`],
     [`余り = ⌊下位 × 5 ÷ 49⌋`, `下位 2 桁 54（十進 ${parseInt(ex.low, b)}）× 5 ÷ 49 → ${rem}。同じ条件で全入力が合う`],
   ].map(([a, c]) => cell(mono(a, 16, INK, 600), PANEL, 40, 'align-items: flex-start; padding-left: 14px') + cell(text(c, 16), '#ffffff', 40, `align-items: flex-start; padding-left: 14px; ${INSET}`)).join(''), 10);
+  const h6 = R.high(6n), L6 = BigInt(parseInt(h6.low, b));
+  assert.deepEqual([h6.top, h6.low, h6.q, L6], ['01', '14', 1n, 11n]); assert.equal((L6 * R.y).toString(b).padStart(4, '0'), '0106'); assert.equal(L6 * R.y / B, 1n); assert.equal(R.direct(6n), 1n);
+  const two = `<div style="display: flex; align-items: center; gap: 24px">${text('二度掛けの例 n = 6', 16, INK)}${twoStep([['一度目 n × 13₇ =', '01', '14', 'q', 'l', '商 1'], ['二度目 L × 5 =', '01', '06', 'r', 'x', '余り 1']])}${text('右の L だけに 5 を掛け、<br>二度目の上位 2 桁を読む', 16, SUB)}</div>`;
   const main = card(col(18, row(40, bigLine, `<div style="padding-top: 2px">${note('7 進 2 桁の n を 5 で割る。積を丸めずに 4 桁取り、縦線で切って読む。マスの中は 7 進の桁、ほかの数は十進。', 380)}</div>`),
-    steps, evid('案', '全 49 入力と、cheatsheat/README.md の境界の表 20 行を照合')));
+    steps, two, evid('案', '全 49 入力と、cheatsheat/README.md の境界の表 20 行を照合')));
   const head1 = `<div style="display: flex; align-items: baseline; gap: 10px">${mono('1', 17, SUB, 600)}${serifH('整数乗除算　5 で割る商を、積の上位 2 桁から読む', 17)}</div>`;
 
   // 2. 多重集合

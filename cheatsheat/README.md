@@ -24,7 +24,7 @@ dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
 
 [C# のテスト](tests/SeptRadixTests.cs)は JavaScript のテスト 13 項目のうち README の照合を除く 12 項目を、同じ全数で照合し、`tests/Test-SeptLogic.ps1` の最後からも子プロセスで呼ばれる。デモなので、パッケージ（`unity/`・`dotnet/`）には入れていない。
 
-![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](../docs/design/images/applied.png)
+![7 進の応用例。48 × 13（7 進）= 12│54 の上位 2 桁が 5 で割った商 9、下位 2 桁から余り 3 が出ること。n = 6 では下位 2 桁 L を 5 倍した 14₇ × 5 = 01│06 の上位 2 桁が余り 1。下に、多重集合・ワード内並列・反射 Gray 符号・Morton 順・記号列とトライ・先読み加算の例と、それぞれの根拠の強さ](../docs/design/images/applied.png)
 
 <a id="fixed-divmod"></a>
 
