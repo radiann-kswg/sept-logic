@@ -104,6 +104,26 @@ dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
 
 [2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に、7 進を含む各基数の検査件数と、先行例の根拠の強さをまとめた。7 進の行は下の「7 進の先行例と未確認の点」に写した。
 
+<a id="fixed-sum"></a>
+
+### 多重集合と反射 Gray　桁和 6 を保って 1 単位ずつ移す
+
+3 種類の個数を左・中央・右の桁に書き、合計 6 を配り直す。各桁は 0〜6。固定するのは整数の桁和で、位取りで読んだ値や非ゼロ桁数は変わってよい。
+
+![桁和 6 の 28 語を三角形に並べ、006 から 600 までの 27 回の移動を矢印で示す。先頭へ戻すと L1 は 12](../docs/design/images/fixed_sum.png)
+
+先頭桁を 0 から昇順に取り、残りの桁を再帰的に並べる。先頭桁が奇数のときだけ、残りの並びを逆にする。こうして得た反射 Gray 順の全 343 語から、桁和 6 の **28 語**を残す。最初の 6 語は `006 → 015 → 024 → 033 → 042 → 051`。
+
+- 連続する 27 対はすべて、ある桁が 1 増え、別の桁が 1 減る。1 桁だけ変えると合計も変わるため、変更桁数と L1 距離（各桁の差の絶対値の和）はともに最小の 2 になる。
+- **600 で停止する。** `600 → 006` の L1 は 12。この順の両端についての反例であり、別の順で周回できるかは扱わない。
+- 桁和 0 なら `000`、最大の 18 なら `666` だけで、移動は 0 回。負の桁和や 18 を超える桁和には該当する語がない。
+
+`006 → 015` は右から中央へ 1 単位を移す。同じ集合を数値順にすると、`060 → 105` の差は `(+1, −6, +5)` で 3 桁とも変わり、L1 は 12 になる。七値論理や GF(7) の演算は使わない。
+
+リポジトリ直下で `node cheatsheat/examples/demo.mjs` を実行すると全順序と折返しの差を表示する。[JavaScript](examples/radix.mjs) の `fixedSum(6n)`、[Python](examples/radix.py) の `fixed_sum(6)`、[C#](csharp/SeptRadix.cs) の `FixedSum(6)` は、数値順の各順位を既存の Gray 符号に変換してから絞り込む。二値 CPU 上で 3 桁を確かめる教材用の全走査で、物理回路や処理速度は未検証。
+
+[Vajnovszki・Vernay の命題 1(ii) と定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) を固定和に適用した。上の件数と順序は[全数テスト](tests/radix.test.mjs)で再帰生成と照合する。[二進の 3 灯固定との比較](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md#fixed-sum)
+
 <a id="morton-range"></a>
 
 ### Morton 順で地図の 4 マスを探す

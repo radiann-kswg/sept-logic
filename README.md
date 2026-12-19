@@ -446,6 +446,8 @@ dotnet add package RadianN.SeptLogic --source ./artifacts
 | 5 記号列・トライ | 7 種類の記号の rank／select と、最大 7 分岐のトライ | 推定 |
 | 6 先読み加算 | 局所和が 7 以上なら生成、6 なら伝播として、桁上げを区間ごとにまとめる | 式 |
 
+[桁和 6 を保つ 28 通りの配分](cheatsheat/README.md#fixed-sum)を、`006` から `600` まで 1 単位ずつ移す順に並べます。先頭へ戻すと 6 単位が動くので、末尾で止めます。
+
 [Morton 順で地図の 4 マスを探す例](cheatsheat/README.md#morton-range)では、7 進の区画の角をまたぐと、両隅の番号を含む 345 個のうち 341 個が範囲外になります。
 
 ```sh

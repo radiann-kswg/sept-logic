@@ -21,7 +21,7 @@ const pages = [
   { id: 'sept-ring', name: 'sept-logic：輪・体の演算と平衡 7 進', boards: {
     SeptRing: '輪の演算', SeptField: '体の演算', SeptBalanced: '平衡 7 進の桁との対応' } },
   { id: 'sept-applied', name: 'sept-logic：応用例（7 進の桁）', boards: {
-    SeptApplied: '7 進の応用例　桁を並べて使う 6 系統', SeptBounds: '上位桁で割れる範囲' } },
+    SeptApplied: '7 進の応用例　桁を並べて使う 6 系統', SeptBounds: '上位桁で割れる範囲', SeptFixedSum: '桁和 6 を保つ順' } },
 ];
 const W = 1128, GAP_X = 80;
 index.pages ??= [];

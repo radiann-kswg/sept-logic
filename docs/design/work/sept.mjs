@@ -1,6 +1,7 @@
-// README の図（16 枚）。node build.mjs sept で書き出す。
+// README の図（17 枚）。node build.mjs sept で書き出す。
 // 図に書く値・表・文は、実装（js/sept.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
+import { figures as fixedSumFigures } from './fixed-sum.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -949,6 +950,7 @@ function workflowFig() {
 }
 
 export const figures = {
+  ...fixedSumFigures,
   SeptNames: { title: 'SeptNames', png: 'names.png', html: namesFig() },
   SeptRing: { title: 'SeptRing', png: 'ring.png', html: ringFig() },
   SeptChain: { title: 'SeptChain', png: 'chain_logic.png', html: chainFig() },
@@ -966,4 +968,4 @@ export const figures = {
   SeptMap: { title: 'SeptMap', png: 'map.png', html: mapFig() },
   SeptWorkflow: { title: 'SeptWorkflow', png: 'workflow.png', html: workflowFig() },
 };
-assert.equal(Object.keys(figures).length, 16);
+assert.equal(Object.keys(figures).length, 17);
