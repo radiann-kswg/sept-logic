@@ -28,9 +28,9 @@
 | 16 | `workflow.png`（SeptWorkflow） | 変えたら、作り直して確かめる。変えるファイル・作り直すコマンド・できるものの 4 行と、最後に通す `npm test`・`python -m unittest`・`Test-SeptLogic.ps1` | `README.md`「テストと図」、`package.json`、`tests/Test-SeptLogic.ps1` |
 | 17 | `fixed_sum.png`（SeptFixedSum） | 桁和 6 の 28 語を三角形に並べる。27 回の移動と、折返しの L1 距離 12 | `cheatsheat/README.md`「多重集合と反射 Gray」、`cheatsheat/examples/radix.mjs` |
 
-図 17 は 2026-12-19 にローカルで生成した。キャンバスには未反映。単独での再生成には `node docs/design/work/build.mjs sept SeptFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
+図 17 は 2026-12-19 に書き出し、キャンバスの応用例の頁にも置いた。単独での再生成には `node docs/design/work/build.mjs sept SeptFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
 
-書き出し: 2026-12-14。v0.1.0 に対応。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 13・16 は 2026-12-17 に、Python 版（`python/sept_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、Python 版を実行して値とテストの件数を確かめる）。
+書き出し: 2026-12-14。v0.1.0 に対応。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 13・16 は 2026-12-17 に、Python 版（`python/sept_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、Python 版を実行して値とテストの件数を確かめる）。図 16 は 2026-12-25 に、図の枚数を 17 枚に直して書き出し直した。
 
 ## 図の直し方
 

@@ -929,7 +929,7 @@ function workflowFig() {
   const ROWS = [
     [src('js/sept.js', '演算の実装。表の正本を作る側'), cmd('node tests/vectors.mjs'), res('tests/vectors.txt', '2484 行。Python と C# で 1 行ずつ確かめる')],
     [src('js/sept.js と<br>operations.template.md', '仕様書の文と、表の置き場所'), cmd('node docs/design/work/operations.mjs'), res('docs/OPERATIONS.md', 'README の「演算の一覧」と同じかを npm test が確かめる')],
-    [src('docs/design/work/sept.mjs', '図の定義。値は実装を実行して作り、文は assert で確かめる'), cmd('node docs/design/work/build.mjs sept'), res('docs/design/images/*.png', '16 枚。キャンバス用の canvas/*.dc.html も書く')],
+    [src('docs/design/work/sept.mjs', '図の定義。値は実装を実行して作り、文は assert で確かめる'), cmd('node docs/design/work/build.mjs sept'), res('docs/design/images/*.png', '17 枚。キャンバス用の canvas/*.dc.html も書く')],
     [src('README.md など 6 本', '応用例・仕様書・図の一覧・.NET・スキル'), cmd('node docs/design/work/pdf.mjs'), res('docs/design/work/out/pdf/', 'PDF 6 本。Git には入れない（pandoc と Chrome を使う）')],
   ];
   const flow = `<div style="display: grid; grid-template-columns: 270px 24px 384px 24px 1fr; row-gap: 12px; align-items: stretch">`
@@ -969,3 +969,4 @@ export const figures = {
   SeptWorkflow: { title: 'SeptWorkflow', png: 'workflow.png', html: workflowFig() },
 };
 assert.equal(Object.keys(figures).length, 17);
+assert.ok(figures.SeptWorkflow.html.includes(`${Object.keys(figures).length} 枚。`));
