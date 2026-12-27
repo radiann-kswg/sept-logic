@@ -402,6 +402,8 @@ Sept w = Sept.Humility.Prevail(Sept.Chastity);        // Humility（0）
 
 演算は `Sept` の拡張メソッドで、名前は JavaScript の関数名の先頭を大文字にしたものです（`impliesGodel` → `ImpliesGodel`）。数として見せたいときは `(int)` に変換します。
 
+リポジトリをサブモジュールごと（`git clone --recursive` など）`Assets` に置かないでください。照合用の trit-logic が `trit/` と `radix/trit/` の 2 か所に入り、GUID とアセンブリ名が衝突してコンパイルが止まります。上の URL は `unity/` だけを取り込むので、衝突しません。
+
 #### C# (.NET)
 
 `dotnet/RadianN.SeptLogic.csproj` は .NET Standard 2.0 向けのパッケージです。Unity 版と同じ `unity/Runtime/SeptLogic.cs` をビルドするので、API は Unity 版と同じです。
