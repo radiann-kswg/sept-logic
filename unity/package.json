@@ -1,6 +1,7 @@
 {
   "name": "com.radiann-kswg.sept-logic",
   "version": "0.1.0",
+  "unity": "2022.3",
   "displayName": "Sept Logic",
   "description": "Seven-valued logic on the values 0..6: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms) and arithmetic mod 7, with the seven virtues and a Paley tournament as one reading of the values.",
   "author": {
