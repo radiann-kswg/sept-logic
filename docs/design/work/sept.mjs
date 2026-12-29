@@ -607,7 +607,7 @@ function appliedFig() {
     sub: '本体の演算（7 で割った余りの四則）とは別に、0〜6 を 7 進の桁として並べて使う。cheatsheat/ のデモの値をそのまま描いた',
     body: col(12, head1, main) + `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch">${[c2, c3, c4, c5, c6, c7].join('')}</div>`
       + `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px">${text('根拠の強さ', 16, SUB)}${Object.keys(EVIDENCE).map(badge).join('')}</div>`,
-    foot: '根拠の強さは、2〜7 進の比較表（bit-logic-cheatsheat の docs/radix.md）の 7 進の行。どれも二値 CPU 上の JavaScript のデモで、7 値の信号で動く回路や処理速度は確かめていない。同じ定数除算や先読み加算を 7 値で採用した製品も、一次資料では見つかっていない。',
+    foot: '根拠の強さは、2〜7 進の比較表（bit-logic-cheatsheet の docs/radix.md）の 7 進の行。どれも二値 CPU 上の JavaScript のデモで、7 値の信号で動く回路や処理速度は確かめていない。同じ定数除算や先読み加算を 7 値で採用した製品も、一次資料では見つかっていない。',
   });
 }
 

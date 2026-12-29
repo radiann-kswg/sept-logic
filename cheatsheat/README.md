@@ -102,7 +102,7 @@ dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
 | 5 トライ | 1 桁を枝とする最大 7 分岐の木。01・02・10 のうち先頭が 0 の語は 2 個。接頭辞の長さだけ枝をたどり、節点の通過数を返す。 | 空接頭辞は全件、重複はその回数だけ数える。枝がなければ 0。全接頭辞を線形走査と比較。 |
 | 6 先読み加算 | 局所和 s が 7 以上なら生成 G、6 なら伝播 P。上位 H と下位 L を `(GH ∨ PH·GL, PH·PL)` で結合。`666 + 000 + 1 = 1000`。 | 2 項と 0/1 の入力キャリーで全 235298 件をリップル・整数和と比較。冗長桁、3 項加算、GF(2) 多項式積には適用しない。 |
 
-[2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に、7 進を含む各基数の検査件数と、先行例の根拠の強さをまとめた。7 進の行は下の「7 進の先行例と未確認の点」に写した。
+[2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md) に、7 進を含む各基数の検査件数と、先行例の根拠の強さをまとめた。7 進の行は下の「7 進の先行例と未確認の点」に写した。
 
 <a id="fixed-sum"></a>
 
@@ -122,7 +122,7 @@ dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
 
 リポジトリ直下で `node cheatsheat/examples/demo.mjs` を実行すると全順序と折返しの差を表示する。[JavaScript](examples/radix.mjs) の `fixedSum(6n)`、[Python](examples/radix.py) の `fixed_sum(6)`、[C#](csharp/SeptRadix.cs) の `FixedSum(6)` は、数値順の各順位を既存の Gray 符号に変換してから絞り込む。二値 CPU 上で 3 桁を確かめる教材用の全走査で、物理回路や処理速度は未検証。
 
-[Vajnovszki・Vernay の命題 1(ii) と定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) を固定和に適用した。上の件数と順序は[全数テスト](tests/radix.test.mjs)で再帰生成と照合する。[二進の 3 灯固定との比較](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md#fixed-sum)
+[Vajnovszki・Vernay の命題 1(ii) と定理 1](https://v.vincent.u-bourgogne.fr/0ABS/0ART/bound_comp_rev2.pdf#page=5) を固定和に適用した。上の件数と順序は[全数テスト](tests/radix.test.mjs)で再帰生成と照合する。[二進の 3 灯固定との比較](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/radix.md#fixed-sum)
 
 <a id="morton-range"></a>
 
@@ -136,7 +136,7 @@ dotnet run --project cheatsheat/tests/SeptRadix.Tests.csproj
 
 ## 7 進の先行例と未確認の点
 
-比較表の7 進の行と、その調査記録（[整数](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/arith.md)・[集合とデータ構造](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/sets.md)・[符号と回路](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/sources/codes.md)）の写し。根拠の強さは、**実装**＝公開コード、**報告**＝著者による実験、**案**＝論文・特許の設計やシミュレーション、**式**＝一般定義の適用、**推定**＝実装から導いた上限。どれも、このデモがそのまま製品に使われているという意味ではない。
+比較表の7 進の行と、その調査記録（[整数](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/sources/arith.md)・[集合とデータ構造](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/sources/sets.md)・[符号と回路](https://github.com/radiann-kswg/bit-logic-cheatsheet/blob/main/docs/sources/codes.md)）の写し。根拠の強さは、**実装**＝公開コード、**報告**＝著者による実験、**案**＝論文・特許の設計やシミュレーション、**式**＝一般定義の適用、**推定**＝実装から導いた上限。どれも、このデモがそのまま製品に使われているという意味ではない。
 
 | 系統 | 根拠 | 7 進に関係する先行例 | 未確認 |
 |---|---|---|---|
